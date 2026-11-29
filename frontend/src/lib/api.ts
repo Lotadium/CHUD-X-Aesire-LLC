@@ -9,8 +9,8 @@
 import * as fakeApi from "./fakeApi";
 import * as realApi from "./realApi";
 
-export type { Organization, Contact, Flag, RecordDates, WebsiteSource, WebsiteStatusValue, UpdateOptions } from "./fakeApi";
-import type { Contact } from "./fakeApi";
+export type { Organization, Contact, Flag, RecordDates, WebsiteSource, WebsiteStatusValue, UpdateOptions, RecordVersion, HistoryChange } from "./fakeApi";
+
 const useReal = import.meta.env.VITE_USE_REAL_API === "true";
 const api = useReal ? realApi : fakeApi;
 
