@@ -23,6 +23,7 @@ export const getContact = api.getContact;
 export const updateContact = api.updateContact;
 export const setContactFlag = api.setContactFlag;
 export const listContactsForOrganization = api.listContactsForOrganization;
+export const getOrganizationHistory = api.getOrganizationHistory; // record history panel (CHUD-57)
 
 export type ContactSearchFilters = {
   query?: string;
