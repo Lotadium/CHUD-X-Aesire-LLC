@@ -47,7 +47,7 @@ test("searches fake contacts using combined filters", async () => {
     query: "Dana",
     title: "Board Clerk",
     fieldOfWork: "Fire",
-    organization: "Sacramento Metro Fire",
+    organization: "Metro Fire",
   });
 
   expect(contacts).toHaveLength(1);

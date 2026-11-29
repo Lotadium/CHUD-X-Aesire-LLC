@@ -34,7 +34,7 @@ test("loads search results with complete contact information", async () => {
 
   await screen.findByRole("link", { name: "Dana Lopez" });
   await user.type(screen.getByLabelText("Search"), "Dana");
-  await user.click(screen.getByRole("button", { name: "Search", exact: true }));
+  await user.click(screen.getByRole("button", { name: "Search" }));
 
   expect(await screen.findByRole("link", { name: "Dana Lopez" })).toHaveAttribute("href", "#/records/1");
   expect(screen.queryByRole("link", { name: "Marcus J Reed" })).not.toBeInTheDocument();
@@ -55,7 +55,7 @@ test("applies a job title filter and clears it", async () => {
 
   await screen.findByRole("link", { name: "Dana Lopez" });
   await user.selectOptions(screen.getByRole("combobox", { name: "Job title" }), "General Manager");
-  await user.click(screen.getByRole("button", { name: "Search", exact: true }));
+  await user.click(screen.getByRole("button", { name: "Search" }));
 
   await waitFor(() => expect(screen.queryByRole("link", { name: "Dana Lopez" })).not.toBeInTheDocument());
   expect(screen.getByRole("link", { name: "Marcus J Reed" })).toBeInTheDocument();
@@ -83,7 +83,7 @@ test("shows no match found after an empty search result", async () => {
 
   await screen.findByRole("link", { name: "Dana Lopez" });
   await user.type(screen.getByLabelText("Search"), "does not exist");
-  await user.click(screen.getByRole("button", { name: "Search", exact: true }));
+  await user.click(screen.getByRole("button", { name: "Search" }));
 
   expect(await screen.findByText("No match found")).toBeInTheDocument();
   expect(screen.getByText("Try clearing the filters or changing your search.")).toBeInTheDocument();
