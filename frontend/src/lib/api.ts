@@ -31,7 +31,7 @@ export type ContactSearchFilters = {
   organization?: string;
 };
 
-export type ContactSearchResult = Contact & {
+export type ContactSearchResult = fakeApi.Contact & {
   organizationName: string;
   fieldOfWork: string;
 };
