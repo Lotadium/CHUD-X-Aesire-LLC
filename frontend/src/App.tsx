@@ -7,7 +7,6 @@ import RecordPage from "./pages/RecordPage";
 import RefreshPage from "./pages/RefreshPage";
 import RefreshResultsPage from "./pages/RefreshResultsPage";
 import ActivityLog from "./pages/ActivityLog";
-import SearchPage from "./pages/SearchPage";
 // #/activity/<id> (the activity log filtered to one record) was added for the history panel (CHUD-57)
 // with help from Claude Code (Opus 5.5) (AI assistant). Reviewed and tested by Rachel.
 
@@ -54,7 +53,6 @@ export default function App() {
     <AppShell active={route.view === "refresh" || route.view === "refreshResults" ? "Refresh" : undefined}>
       <div className="mb-8 flex flex-wrap gap-2">
         {tab("records", "Records list", "#/records")}
-        {tab("search", "Search", "#/search")}
         {tab("record", "Record page", "#/records/1")}
         {tab("entity", "Entity form", "#/entity/1")}
         {tab("contact", "Contact form", "#/contact/1")}
