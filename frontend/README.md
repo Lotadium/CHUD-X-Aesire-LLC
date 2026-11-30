@@ -14,6 +14,10 @@ npm test           # unit and component tests
 ## Fake data or the real API
 
 By default the app uses **fake in-memory data** (`src/lib/fakeApi.ts`), so it runs with no backend.
+The sample records (14 organizations and 19 contacts, all made up) are in `src/lib/fakeData.ts`; try
+`#/records/1` to `#/records/14`. They cover the demo cases: no website found, website suggestions waiting for
+review, a flagged organization and contact, contacts with no email or phone, and an organization with no
+contacts. Changes made while the app runs are lost when the page reloads.
 
 To use the real API from [`../backend`](../backend/README.md):
 
@@ -116,6 +120,9 @@ On CHUD-54 (navigation menu), I (Ryan Griffiths) used Claude Code (Opus 5.5). It
 `ComingSoon.tsx`, `App.test.tsx` and `AppShell.test.tsx`, and the menu changes to `App.tsx`, `AppShell.tsx` and
 `RecordPage.test.tsx`. When `main` was merged in, it also moved the CHUD-56 and CHUD-57 routes into `screens.tsx` and
 combined the CHUD-56 `AppShell.test.tsx` with the CHUD-54 one.
+
+On CHUD-58 (demo rehearsal), Claude Code (Sonnet 5.5) wrote the sample data in `fakeData.ts`, its test
+`fakeData.test.ts`, and moved the sample records out of `fakeApi.ts`. I reviewed, ran, and tested it.
 
 ## Record page (CHUD-64)
 
