@@ -14,6 +14,10 @@ npm test           # unit and component tests
 ## Fake data or the real API
 
 By default the app uses **fake in-memory data** (`src/lib/fakeApi.ts`), so it runs with no backend.
+The sample records (14 organizations and 19 contacts, all made up) are in `src/lib/fakeData.ts`; try
+`#/records/1` to `#/records/14`. They cover the demo cases: no website found, website suggestions waiting for
+review, a flagged organization and contact, contacts with no email or phone, and an organization with no
+contacts. Changes made while the app runs are lost when the page reloads.
 
 To use the real API from [`../backend`](../backend/README.md):
 
@@ -39,6 +43,8 @@ new screens so everything matches.
 
 ```
 frontend/src/
+  App.tsx                      shows the screen for the current address
+  screens.tsx                  every screen and its address (add new screens here) CHUD-54
   components/
     OrganizationEditForm.tsx   edit + flag an organization (entity)     CHUD-15
     WebsiteStatus.tsx          saved website: link, source, last updated CHUD-31
@@ -47,7 +53,7 @@ frontend/src/
     ConfirmDialog.tsx          reusable "are you sure?" dialog (styled like the mockup pop-ups)
     FlagReasonField.tsx        required reason box in the flag dialog
     FormField.tsx              label + input/dropdown + inline error
-    AppShell.tsx               black top bar from the Figma mockups (Refresh links to #/refresh; other tabs are placeholders until CHUD-54)
+    AppShell.tsx               black top bar from the Figma mockups, with the navigation menu CHUD-54
     ui.tsx                     page header, card, buttons, saved pill, error banner
   lib/
     validation.ts              Zod rules for organizations and contacts
@@ -59,6 +65,23 @@ frontend/src/
   pages/
     RefreshPage.tsx            Refresh page: button, progress bar, result pop-ups CHUD-33
     RefreshResultsPage.tsx     refresh results: counts, unverified records, fix by hand  CHUD-56
+    ComingSoon.tsx             stands in for a menu screen that is not built yet CHUD-54
+```
+
+## Navigation (CHUD-54)
+
+The menu in the top bar opens Records (`#/records`), Search (`#/search`), Review (`#/review`), Refresh
+(`#/refresh`) and Activity log (`#/activity`). The current screen is highlighted, and the browser's back and
+forward buttons work. Search and Review show a "not built yet" page until their screens exist. An empty or
+unknown address opens Records.
+
+To add a screen, add one line to `screens` in `src/screens.tsx` (plus its import):
+
+```tsx
+// In the menu: a name and an icon (an SVG path on a 16 x 16 grid)
+{ path: "reports", label: "Reports", icon: "M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5", render: () => <Reports /> },
+// Opened from another screen: `under` is the menu item to highlight
+{ path: "reports/:id", under: "Reports", render: (id) => <ReportPage id={id} /> },
 ```
 
 ## AI assistance
@@ -93,10 +116,48 @@ else: `RecordHistory.tsx`, `lib/recordHistory.ts`, `getOrganizationHistory` in `
 (`RecordHistory.test.tsx`, `recordHistory.test.ts`, and new tests in `RecordPage.test.tsx` and `ActivityLog.test.tsx`).
 I reviewed, ran, and tested all of it.
 
+On CHUD-54 (navigation menu), I (Ryan Griffiths) used Claude Code (Opus 5.5). It wrote `screens.tsx`,
+`ComingSoon.tsx`, `App.test.tsx` and `AppShell.test.tsx`, and the menu changes to `App.tsx`, `AppShell.tsx` and
+`RecordPage.test.tsx`. When `main` was merged in, it also moved the CHUD-56 and CHUD-57 routes into `screens.tsx` and
+combined the CHUD-56 `AppShell.test.tsx` with the CHUD-54 one.
+
+On CHUD-58 (demo rehearsal), Claude Code (Sonnet 5.5) wrote the sample data in `fakeData.ts`, its test
+`fakeData.test.ts`, and moved the sample records out of `fakeApi.ts`. I reviewed, ran, and tested it.
+
+On CHUD-66 (Home page), Claude Code (Sonnet 5.5) wrote `HomePage.tsx`, `HomePage.test.tsx`, the Home line in
+`screens.tsx` and the changes to `App.test.tsx`. I reviewed, ran, and tested it.
+
+On CHUD-67 (Reports screen), Claude Code (Sonnet 5.5) wrote `ReportsPage.tsx`, `ReportTable.tsx`,
+`CustomReportBuilder.tsx`, `lib/reportsApi.ts`, their tests, and the Reports line in `screens.tsx` and `App.test.tsx`.
+I (Irene Riva) reviewed, ran, and tested it.
+
+## Home page (CHUD-66)
+
+The app opens on the Home page (`#/home`, also the address for an empty or unknown address), from the Figma "Screen 1":
+a card for each main action. **Refresh** and **Reports** open their screens. **New Record** says "Coming soon" until
+that screen is built (it will link here then). **Home** is the first item in the black top bar menu, added with one
+line in `screens.tsx`. The records list is still at `#/records`.
+
+## Reports (CHUD-67)
+
+The **Reports** menu item (`#/reports`) follows the Figma "Screen 4" and charter 2.3 h:
+
+- **Standard reports:** Newly Updated Information, Last 30 Days Records, and Last Seen "Contact not found". Each opens
+  a table, with tabs to switch between the three and **Back to reports**.
+- **Create your own report:** tick data elements in three groups (Record, Contact, Audit), with **Select all** and
+  **Clear**, then **Run report**. Only the ticked columns are shown. Main phone and Address are in the Figma, but the
+  database does not store them yet, so they are listed and cannot be ticked.
+- **Export to Excel** downloads the report shown (or the ticked elements) as a `.csv` file, which Excel opens. A real
+  `.xlsx` file would need a new library, so it was left out until the team agrees.
+- Blank values read "Not Found" (charter 2.3 e.v).
+
+The data comes from `lib/reportsApi.ts`, which has its own fake and real versions, like `refreshApi.ts`. The fake rows
+are made up and match the sample records, and the dates are relative to today. The report endpoints do not exist in the
+backend yet, so with `VITE_USE_REAL_API=true` the screen says "Reports are not available on the real API yet".
+
 ## Record page (CHUD-64)
 
-`#/records/<id>` opens one organization (click an entity name in the records list, or the **Record page**
-tab). It is read-only:
+`#/records/<id>` opens one organization (click an entity name in the records list). It is read-only:
 
 - the organization's name, domain, website (same box as the entity page) and when it was last updated
   and last verified, with a **Verified** pill (or **Flagged as no longer valid**)
