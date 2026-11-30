@@ -13,6 +13,7 @@ const items = [
   ["Search", "#/search", "Search"],
   ["Review", "#/review", "Review"],
   ["Refresh", "#/refresh", "Refresh"],
+  ["Reports", "#/reports", "Reports"],
   ["Activity log", "#/activity", "Activity log"],
 ];
 

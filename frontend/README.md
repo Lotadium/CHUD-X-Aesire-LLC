@@ -117,6 +117,27 @@ On CHUD-54 (navigation menu), I (Ryan Griffiths) used Claude Code (Opus 5.5). It
 `RecordPage.test.tsx`. When `main` was merged in, it also moved the CHUD-56 and CHUD-57 routes into `screens.tsx` and
 combined the CHUD-56 `AppShell.test.tsx` with the CHUD-54 one.
 
+On CHUD-67 (Reports screen), Claude Code (Sonnet 5.5) wrote `ReportsPage.tsx`, `ReportTable.tsx`,
+`CustomReportBuilder.tsx`, `lib/reportsApi.ts`, their tests, and the Reports line in `screens.tsx` and `App.test.tsx`.
+I (Irene Riva) reviewed, ran, and tested it.
+
+## Reports (CHUD-67)
+
+The **Reports** menu item (`#/reports`) follows the Figma "Screen 4" and charter 2.3 h:
+
+- **Standard reports:** Newly Updated Information, Last 30 Days Records, and Last Seen "Contact not found". Each opens
+  a table, with tabs to switch between the three and **Back to reports**.
+- **Create your own report:** tick data elements in three groups (Record, Contact, Audit), with **Select all** and
+  **Clear**, then **Run report**. Only the ticked columns are shown. Main phone and Address are in the Figma, but the
+  database does not store them yet, so they are listed and cannot be ticked.
+- **Export to Excel** downloads the report shown (or the ticked elements) as a `.csv` file, which Excel opens. A real
+  `.xlsx` file would need a new library, so it was left out until the team agrees.
+- Blank values read "Not Found" (charter 2.3 e.v).
+
+The data comes from `lib/reportsApi.ts`, which has its own fake and real versions, like `refreshApi.ts`. The fake rows
+are made up and match the sample records, and the dates are relative to today. The report endpoints do not exist in the
+backend yet, so with `VITE_USE_REAL_API=true` the screen says "Reports are not available on the real API yet".
+
 ## Record page (CHUD-64)
 
 `#/records/<id>` opens one organization (click an entity name in the records list). It is read-only:
