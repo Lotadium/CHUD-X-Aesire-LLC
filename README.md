@@ -63,7 +63,7 @@ Features come from the project charter (section 2.3) and the team's Jira epics.
 | Project setup & architecture | Repo, branching strategy, tech stack, dev environments, wireframes | CHUD-2 | ✅ Done |
 | Database & contact records | Normalized schema, client test data import, REST API, records list, edit forms with validation | CHUD-3 | ✅ Done |
 | Entity website discovery | Web search by entity name, ranking, auto-save of confident matches, review screen for unsure ones | CHUD-6 | ✅ Done |
-| Data refresh & history | Refresh button, contact lookup from websites, update in place, version history, flags, activity log | CHUD-7 | 🔄 In progress |
+| Data refresh & history | Refresh button with progress bar, contact lookup from websites, update in place, refresh results with the records to fix by hand, version history, flags, activity log | CHUD-7 | 🔄 In progress |
 | Contact search & filters | Search by name, job title, organization or field of work; filters; "no match found" | CHUD-4 | 📅 CSC 191 |
 | Authentication & access | Sign-in, staff vs. admin roles, protected admin functions | CHUD-5 | 📅 CSC 191 |
 | New entity creation & distribution lists | Create an entity by name or URL, review before saving, duplicate warning, email lists | CHUD-8 | 📅 CSC 191 |
@@ -89,8 +89,27 @@ The screens follow the team's Figma mockups, reviewed with the client.
 | Records list | *[ Figma export goes here: docs/images/prototype-records-list.png ]* <!-- ![Records list](docs/images/prototype-records-list.png) --> |
 | Entity page | *[ Figma export goes here: docs/images/prototype-entity.png ]* <!-- ![Entity page](docs/images/prototype-entity.png) --> |
 | Contact page | *[ Figma export goes here: docs/images/prototype-contact.png ]* <!-- ![Contact page](docs/images/prototype-contact.png) --> |
+| Refresh | ![Refresh mockup](docs/images/prototype-refresh.png) |
+| Refresh running | ![Refresh running mockup](docs/images/prototype-refresh-running.png) |
+| Records couldn't be verified (pop-up) | ![Refresh pop-up mockup](docs/images/prototype-refresh-popup.png) |
+| Review records after a refresh | ![Refresh review mockup](docs/images/prototype-refresh-review.png) |
 
-Screenshots of the working app will be added as screens are finished in CSC 191.
+### Working app
+
+Screenshots of finished screens, taken with the frontend's fake sample data (no real client records). More are added
+as screens are finished.
+
+**Refresh (CHUD-33).** Starts a refresh of every record. A progress bar shows how many records are done, and a pop-up
+lists the records that couldn't be verified.
+
+| Ready | Running | Finished |
+|---|---|---|
+| ![Refresh page](docs/images/app-refresh.png) | ![Refresh running](docs/images/app-refresh-running.png) | ![Refresh pop-up](docs/images/app-refresh-popup.png) |
+
+**Refresh results (CHUD-56).** The counts for a run, every record that needs attention with the reason, links to open
+or fix each one and check it again, and the recent refreshes.
+
+![Refresh results](docs/images/app-refresh-results.png)
 
 ---
 
@@ -103,6 +122,37 @@ flowchart LR
     api --> db[("PostgreSQL<br/>on Neon")]
     api -->|website discovery| search["Brave Search API"]
     api -->|data refresh| sites["Entity websites<br/>(contact crawler)"]
+```
+
+### How a refresh runs
+
+Cloudflare limits how long one request can run, so the Refresh page drives a run a few records at a time and updates
+the progress bar after each batch (CHUD-33 and CHUD-35). The results screen reads the finished run (CHUD-56).
+
+```mermaid
+sequenceDiagram
+    actor Staff
+    participant FE as Refresh page
+    participant API as API
+    participant DB as Postgres (Neon)
+    participant Web as Brave Search + entity websites
+
+    Staff->>FE: Click Refresh
+    FE->>API: POST /api/refresh { all: true }
+    API->>DB: Create refresh_run and refresh_item rows
+    API-->>FE: Run summary (0 of N processed)
+    loop Until status is COMPLETE
+        FE->>API: POST /api/refresh/:id/process
+        API->>Web: Find website if missing, crawl contact pages
+        API->>DB: Update records in place (history saved by triggers)
+        API-->>FE: Summary: processed, verified, updated, unverified
+        FE->>Staff: Move the progress bar
+    end
+    FE->>Staff: Pop-up: all verified, or the records that couldn't be verified
+    Staff->>FE: View full results
+    FE->>API: GET /api/refresh/:id
+    API-->>FE: Counts and unverified records with reasons
+    Staff->>FE: Fix a record by hand, then Check again (refreshes just that record)
 ```
 
 | Layer | Technology |
@@ -285,7 +335,7 @@ refresh. CSC 191 (Spring 2027) covers the remaining epics, ending with delivery 
 | 1 | Project setup & architecture | CHUD-2 (16–19) | 2 weeks | Oct 19, 2026 | ✅ Done |
 | 2 | Database & contact records | CHUD-3 (10–15) | 2 weeks | Oct 22, 2026 | ✅ Done |
 | 3 | Entity website discovery | CHUD-6 (29–32, 48–50) | 2 weeks | Nov 2, 2026 | ✅ Done |
-| 4 | Data refresh, version history & activity log | CHUD-7 (33–38, 52) | 4 weeks | Dec 2026 | 🔄 In progress |
+| 4 | Data refresh, version history & activity log | CHUD-7 (33–38, 52, 56) | 4 weeks | Dec 2026 | 🔄 In progress |
 | 5 | Contact search & filters | CHUD-4 (20–24) | 3 weeks | Feb 2027 | 📅 CSC 191 |
 | 6 | Authentication & access control | CHUD-5 (25–28) | 3 weeks | Early Mar 2027 | 📅 CSC 191 |
 | 7 | New entity creation & distribution lists | CHUD-8 (39–42) | 3 weeks | Late Mar 2027 | 📅 CSC 191 |
