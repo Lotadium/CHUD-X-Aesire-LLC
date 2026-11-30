@@ -1,6 +1,6 @@
 // Written with help from Claude Code (Opus 5.5) (AI assistant). Reviewed and tested by Ryan Griffiths. See frontend/README.md → "AI assistance".
 //
-// (CHUD-54): Every screen in the app and its address. 
+// (CHUD-54): Every screen in the app and its address.
 // To add a screen, add one line to `screens`.
 import type { ReactNode } from "react";
 import ContactEditForm from "./components/ContactEditForm";
@@ -13,6 +13,7 @@ import RecordsList from "./pages/RecordsList";
 import RefreshPage from "./pages/RefreshPage";
 import RefreshResultsPage from "./pages/RefreshResultsPage";
 import ReportsPage from "./pages/ReportsPage";
+import SearchPage from "./pages/SearchPage";
 
 type Screen = {
   path: string; // the address after "#/". ":id" stands for a record's id
@@ -25,7 +26,7 @@ type Screen = {
 const screens: Screen[] = [
   { path: "home", label: "Home", icon: "M2.5 7.5L8 3l5.5 4.5V13a.5.5 0 01-.5.5H10V10H6v3.5H3a.5.5 0 01-.5-.5z", render: () => <HomePage /> }, // CHUD-66: where the app opens
   { path: "records", label: "Records", icon: "M2.5 4h11M2.5 8h11M2.5 12h11", render: () => <RecordsList /> },
-  { path: "search", label: "Search", icon: "M11 7a4 4 0 11-8 0 4 4 0 018 0zM10 10l3.5 3.5", render: () => <ComingSoon title="Search" /> },
+  { path: "search", label: "Search", icon: "...", render: () => <SearchPage /> },
   { path: "review", label: "Review", icon: "M2.5 8.5l3.5 3.5 7.5-8", render: () => <ComingSoon title="Review" /> },
   { path: "refresh", label: "Refresh", icon: "M13 8a5 5 0 11-1.5-3.5M13 2.5v2.5h-2.5", render: () => <RefreshPage /> },
   { path: "reports", label: "Reports", icon: "M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5", render: () => <ReportsPage /> }, // CHUD-67
