@@ -14,24 +14,30 @@ interface RecordItem {
 type RecheckResult =
   | { verified: true }
   | { verified: false; reason: Reason; lastCheckedAt: string };
-  
+
+type LoadState = "loading" | "ready" | "error";
+
+interface Status {
+  text: string;
+  bad: boolean;
+}
+
 const USE_MOCK = true;
 const API_BASE = "";
 const LIST_URL = `${API_BASE}/api/records?flagged=true`; // assumed
-const RECHECK_URL = (id) => `${API_BASE}/api/records/${encodeURIComponent(id)}/recheck`; // assumed
+const RECHECK_URL = (id: string): string =>
+  `${API_BASE}/api/records/${encodeURIComponent(id)}/recheck`; // assumed
 
-
-
-const REASONS = {
+const REASONS: Record<Reason, string> = {
   no_website: "No website",
   site_unreachable: "Site unreachable",
   no_contact_name: "No contact name",
   contact_not_found: "Contact not found",
 };
 
-const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString();
+const daysAgo = (n: number): string => new Date(Date.now() - n * 864e5).toISOString();
 
-const MOCK = [
+const MOCK: RecordItem[] = [
   { id: "r-1", entityName: "PLACEHOLDER", domain: "", flag: { reason: "no_website", lastCheckedAt: daysAgo(0) } },
   { id: "r-2", entityName: "PLACEHOLDER", domain: "delgadopark-down.law", flag: { reason: "site_unreachable", lastCheckedAt: daysAgo(0) } },
   { id: "r-3", entityName: "", domain: "northwindgarden.org", flag: { reason: "no_contact_name", lastCheckedAt: daysAgo(0) } },
@@ -41,10 +47,10 @@ const MOCK = [
   { id: "r-7", entityName: "PLACEHOLDER", domain: "summitroofing.net", flag: { reason: "contact_not_found", lastCheckedAt: daysAgo(1) } },
 ];
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 const api = {
-  async list() {
+  async list(): Promise<RecordItem[]> {
     if (USE_MOCK) {
       await sleep(300);
       return structuredClone(MOCK);
@@ -53,7 +59,7 @@ const api = {
     if (!r.ok) throw new Error(`Could not load records (${r.status})`);
     return r.json();
   },
-  async recheck(id, domain, entityName) {
+  async recheck(id: string, domain: string, entityName: string): Promise<RecheckResult> {
     if (USE_MOCK) {
       // mock rules so every state can be demoed
       await sleep(600);
@@ -73,24 +79,25 @@ const api = {
 };
 
 const PREVIEW = 4;
-const fmtDate = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const fmtDate = (iso: string): string =>
+  new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
-export default function Test() {
-  const [records, setRecords] = useState([]);
-  const [loadState, setLoadState] = useState("loading"); // loading | ready | error
+export default function RecordVerification() {
+  const [records, setRecords] = useState<RecordItem[]>([]);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
   const [loadError, setLoadError] = useState("");
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const [leavingId, setLeavingId] = useState(null);
+  const [leavingId, setLeavingId] = useState<string | null>(null);
 
   const [domain, setDomain] = useState("");
   const [entity, setEntity] = useState("");
   const [domainErr, setDomainErr] = useState("");
   const [entityErr, setEntityErr] = useState("");
-  const [status, setStatus] = useState({ text: "", bad: false });
+  const [status, setStatus] = useState<Status>({ text: "", bad: false });
   const [submitting, setSubmitting] = useState(false);
 
-  // Initial load (replaces the init() IIFE)
+  // Initial load
   useEffect(() => {
     let cancelled = false;
     api
@@ -100,9 +107,9 @@ export default function Test() {
         setRecords(data);
         setLoadState("ready");
       })
-      .catch((e) => {
+      .catch((e: unknown) => {
         if (cancelled) return;
-        setLoadError(e.message || "Could not load records.");
+        setLoadError(e instanceof Error ? e.message : "Could not load records.");
         setLoadState("error");
       });
     return () => {
@@ -114,11 +121,11 @@ export default function Test() {
   const countText =
     loadState === "loading" ? "…" : loadState === "error" ? "–" : n === 1 ? "1 record needs attention" : `${n} records need attention`;
   const showEmpty = loadState === "ready" && n === 0;
-  const selected = records.find((r) => r.id === selectedId) || null;
+  const selected = records.find((r) => r.id === selectedId) ?? null;
   const shown = expanded ? records : records.slice(0, PREVIEW);
   const hiddenCount = n - shown.length;
 
-  function select(rec) {
+  function select(rec: RecordItem | null): void {
     setSelectedId(rec ? rec.id : null);
     if (!rec) return;
     setDomain(rec.domain || "");
@@ -128,7 +135,7 @@ export default function Test() {
     setEntityErr("");
   }
 
-  function validate() {
+  function validate(): boolean {
     const dErr = domain.trim() ? "" : "Required to verify this record";
     const eErr = entity.trim() ? "" : "Required to verify this record";
     setDomainErr(dErr);
@@ -136,7 +143,7 @@ export default function Test() {
     return !dErr && !eErr;
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault();
     if (!validate()) return;
     const r = selected;
@@ -151,11 +158,12 @@ export default function Test() {
       if (res.verified) {
         // flag clears, record drops off
         const idx = records.findIndex((x) => x.id === r.id);
+        const remaining = records.filter((x) => x.id !== r.id);
+        const next = remaining[idx] ?? remaining[idx - 1] ?? null;
         setLeavingId(r.id);
         await sleep(250);
-        const remaining = records.filter((x) => x.id !== r.id);
-        const next = remaining[idx] || remaining[idx - 1] || null;
-        setRecords(remaining);
+        // functional update so edits made during the awaits aren't overwritten
+        setRecords((prev) => prev.filter((x) => x.id !== r.id));
         setLeavingId(null);
         select(next);
       } else {
@@ -172,8 +180,8 @@ export default function Test() {
           bad: true,
         });
       }
-    } catch (err) {
-      setStatus({ text: err.message || "Search failed. Try again.", bad: true });
+    } catch (err: unknown) {
+      setStatus({ text: err instanceof Error ? err.message : "Search failed. Try again.", bad: true });
     } finally {
       setSubmitting(false);
     }
