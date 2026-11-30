@@ -1,8 +1,12 @@
+// AI use: listContactsForOrganization was written with Cline using Gemini 3.5 Flash Lite (AI assistant). Reviewed and tested by Irene Riva. See frontend/README.md → "AI assistance".
+// AI use: the record history part (getOrganizationHistory, CHUD-57) was written with help from Claude Code (Opus 5.5) (AI assistant). Reviewed and tested by Rachel. See frontend/README.md → "AI assistance".
+
 // FAKE API: stores data in memory so I can build the forms before the real API is ready.
 // When the real API is done, replace the inside of each function with a fetch() call.
 import type { z } from "zod";
 import { organizationSchema, contactSchema } from "./validation";
 import { sameWebsite } from "./website";
+import { sampleContacts, sampleDomains, sampleOrganizations } from "./fakeData";
 
 // Wait a little, like a real network request would
 const delay = () => new Promise((resolve) => setTimeout(resolve, 300));
@@ -41,22 +45,11 @@ export type UpdateOptions = { confirmOverwrite?: boolean };
 // The shape of an organization: the form fields plus an id, its flag, where its website came from, and its dates
 export type Organization = z.infer<typeof organizationSchema> & { id: string } & Flag & WebsiteInfo & RecordDates;
 
-// Pretend database (resets every time the page reloads)
-const organizations: Organization[] = [
-  { id: "1", name: "Sacramento Metro Fire", domainId: "1", websiteUrl: "https://metrofire.ca.gov/", flagged: false, flagReason: "",
-    websiteSource: "auto", websiteUpdatedAt: "2026-10-20T19:00:00Z", websiteStatus: "FOUND", websiteSuggestions: 0,
-    createdAt: "2026-10-05T16:30:00Z", updatedAt: "2026-10-20T19:00:00Z", verifiedAt: "2026-10-28T17:15:00Z" },
-  { id: "2", name: "Folsom Water District", domainId: "2", websiteUrl: "", flagged: false, flagReason: "",
-    websiteSource: "", websiteUpdatedAt: "", websiteStatus: "NOT_SEARCHED", websiteSuggestions: 0,
-    createdAt: "2026-10-05T16:30:00Z", updatedAt: "2026-10-05T16:30:00Z", verifiedAt: "2026-10-05T16:30:00Z" },
-];
+// Pretend database (resets every time the page reloads). The sample data lives in fakeData.ts.
+const organizations: Organization[] = structuredClone(sampleOrganizations);
 
 // Options for the "Domain" dropdown (Ryan's domain table)
-const domains = [
-  { id: "1", name: "Fire" },
-  { id: "2", name: "Water" },
-  { id: "3", name: "EMS" },
-];
+const domains = structuredClone(sampleDomains);
 
 export async function listDomains(): Promise<{ id: string; name: string }[]> {
   await delay();
@@ -103,7 +96,66 @@ export async function updateOrganization(id: string, changes: Partial<Organizati
   if (values(before) !== values(next)) next.updatedAt = now;
   next.verifiedAt = now;
   organizations[index] = next;
+  saveVersion(id, before, next);
   return { ...organizations[index] };
+}
+
+// ---------- Record history (CHUD-36 / CHUD-57) ----------
+
+// One saved version of a record, newest first, like GET /api/organizations/:id/history.
+// `field` is the database column name (website_url, is_flagged…), the same in the fake and real API.
+export type HistoryChange = { field: string; from: unknown; to: unknown };
+export type RecordVersion = {
+  version: number; // 1 = when the record was created
+  changedAt: string; // date as ISO text
+  changedByType: "USER" | "REFRESH";
+  changedBy: string; // username, or "" when unknown
+  changes: HistoryChange[]; // what this version changed (empty for version 1)
+};
+
+// Pretend record_history table: organization id -> its versions, oldest first.
+// Organization 1 has earlier versions; organization 2 has only the version it was created with.
+const organizationHistory: Record<string, RecordVersion[]> = {
+  "1": [
+    { version: 1, changedAt: "2026-10-05T16:30:00Z", changedByType: "USER", changedBy: "irene", changes: [] },
+    { version: 2, changedAt: "2026-10-12T21:05:00Z", changedByType: "USER", changedBy: "kathleen",
+      changes: [{ field: "name", from: "Sacramento Metropolitan Fire", to: "Sacramento Metro Fire" }] },
+    { version: 3, changedAt: "2026-10-20T19:00:00Z", changedByType: "REFRESH", changedBy: "irene",
+      changes: [
+        { field: "website_url", from: "", to: "https://metrofire.ca.gov/" },
+        { field: "website_status", from: "NOT_SEARCHED", to: "FOUND" },
+      ] },
+  ],
+  "2": [{ version: 1, changedAt: "2026-10-05T16:30:00Z", changedByType: "USER", changedBy: "irene", changes: [] }],
+};
+
+// Form field -> database column, so fake versions name fields like the real API does
+const COLUMNS: Partial<Record<keyof Organization, string>> = {
+  name: "name",
+  domainId: "domain_id",
+  websiteUrl: "website_url",
+  flagged: "is_flagged",
+  flagReason: "flag_reason",
+  websiteSource: "website_source",
+  websiteStatus: "website_status",
+};
+
+// Like the database trigger: a save that really changed something adds a version
+function saveVersion(id: string, before: Organization, after: Organization) {
+  const changes: HistoryChange[] = [];
+  for (const [key, field] of Object.entries(COLUMNS)) {
+    const k = key as keyof Organization;
+    if (before[k] !== after[k]) changes.push({ field: field!, from: before[k], to: after[k] });
+  }
+  if (changes.length === 0) return;
+  const versions = (organizationHistory[id] ??= []);
+  versions.push({ version: versions.length + 1, changedAt: after.updatedAt, changedByType: "USER", changedBy: "frontend", changes });
+}
+
+export async function getOrganizationHistory(id: string): Promise<RecordVersion[]> {
+  await delay();
+  if (!organizations.some((o) => o.id === id)) throw new Error("Organization not found.");
+  return [...(organizationHistory[id] ?? [])].reverse().map((v) => ({ ...v, changes: v.changes.map((c) => ({ ...c })) }));
 }
 
 // Flag (or unflag) a record as no longer valid. Nothing is removed.
@@ -123,15 +175,8 @@ export async function listOrganizations(): Promise<{ id: string; name: string }[
 // The shape of a contact: the form fields plus an id and its flag
 export type Contact = z.infer<typeof contactSchema> & { id: string } & Flag;
 
-// Pretend database. organizationId "1" = Sacramento Metro Fire, "2" = Folsom Water District
-const contacts: Contact[] = [
-  { id: "1", firstName: "Dana", middleName: "", lastName: "Lopez", organizationId: "1", title: "Board Clerk",
-    phone: "(916) 859-4300", phoneExt: "12", mobilePhone: "", email: "dlopez@metrofire.ca.gov",
-    flagged: false, flagReason: "" },
-  { id: "2", firstName: "Marcus", middleName: "J", lastName: "Reed", organizationId: "2", title: "General Manager",
-    phone: "(916) 555-0142", phoneExt: "", mobilePhone: "(916) 555-0199", email: "",
-    flagged: false, flagReason: "" },
-];
+// Pretend database. organizationId points at an organization above (the sample data is in fakeData.ts)
+const contacts: Contact[] = structuredClone(sampleContacts);
 
 export async function getContact(id: string): Promise<Contact> {
   await delay();
@@ -152,4 +197,9 @@ export async function updateContact(id: string, changes: Partial<Contact>): Prom
 export async function setContactFlag(id: string, flagged: boolean, reason = ""): Promise<Contact> {
   if (flagged && reason.trim() === "") throw new Error("A reason is required to flag a record.");
   return updateContact(id, { flagged, flagReason: flagged ? reason.trim() : "" });
+}
+
+export async function listContactsForOrganization(orgId: string): Promise<Contact[]> {
+  await delay();
+  return contacts.filter((c) => c.organizationId === orgId).map((c) => ({ ...c }));
 }

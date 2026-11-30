@@ -1,3 +1,4 @@
+// AI use: getOrganizationHistory (CHUD-57) was written with Cline using Gemini 3.5 Flash (AI assistant). Reviewed and tested by Rachel. See frontend/README.md → "AI assistance".
 // REAL API: talks to Irene's backend (CHUD-13, see backend/README.md).
 // It exposes the exact same functions as fakeApi.ts, so the forms don't change.
 // The differences between the form and the API are handled here:
@@ -9,7 +10,7 @@
 //   - no deleting:  per the charter (2.3 f.iv) records are flagged, never removed.
 //                   Flags use `is_flagged` + `flag_reason` columns on organization and
 //                   person, which the database (CHUD-10) and API (CHUD-13) still need to add.
-import type { Contact, Flag, Organization, UpdateOptions, WebsiteInfo, WebsiteStatusValue } from "./fakeApi";
+import type { Contact, Flag, Organization, RecordVersion, UpdateOptions, WebsiteInfo, WebsiteStatusValue } from "./fakeApi";
 
 // Where the API lives. Set VITE_API_URL in .env.local; defaults to Irene's local server.
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8787/api";
@@ -163,14 +164,37 @@ export async function listOrganizations(): Promise<{ id: string; name: string }[
   return res.data.map((o) => ({ id: String(o.organization_id), name: o.name }));
 }
 
+// ---------- record history (CHUD-36 endpoint, used by the history panel CHUD-57) ----------
+
+type ApiHistoryEntry = {
+  version: number;
+  changed_at: string;
+  changed_by_type: "USER" | "REFRESH";
+  changed_by: string | null;
+  changes: { field: string; from: unknown; to: unknown }[];
+};
+
+export async function getOrganizationHistory(id: string): Promise<RecordVersion[]> {
+  const res = await request<{ data: ApiHistoryEntry[] }>(`/organizations/${encodeURIComponent(id)}/history`);
+  return res.data.map(({ version, changed_at, changed_by_type, changed_by, changes }) => ({
+    version,
+    changedAt: changed_at,
+    changedByType: changed_by_type,
+    changedBy: nullToBlank(changed_by),
+    changes,
+  }));
+}
+
 // ---------- contacts (person + first position + first email) ----------
 
 // Remember which position/email row each contact's form is editing
 // (and any flagged emails, in case the user types one of them back in)
 const linkedRows = new Map<string, { positionId?: number; emailId?: number; flaggedEmails?: ApiEmail[] }>();
 
-function toContact(p: ApiPerson): Contact {
-  const pos = p.positions[0];
+// `orgId`: when listing one organization's contacts, show the position held at THAT organization
+// (a person can hold positions at several). Without it, the first position is used.
+function toContact(p: ApiPerson, orgId?: string): Contact {
+  const pos = (orgId !== undefined && p.positions.find((x) => String(x.organization_id) === orgId)) || p.positions[0];
   // Emails are never deleted (charter 2.3 f.iv): a removed email is flagged, so show the first unflagged one
   const email = p.emails.find((e) => !e.is_flagged);
   const flaggedEmails = p.emails.filter((e) => e.is_flagged);
@@ -240,4 +264,19 @@ export async function updateContact(id: string, changes: Partial<Contact>): Prom
 export async function setContactFlag(id: string, flagged: boolean, reason = ""): Promise<Contact> {
   await sendFlag(`/people/${id}`, flagged, reason);
   return getContact(id);
+}
+
+// The API sends at most 200 people per page, so keep asking until all `total` have arrived
+const CONTACTS_PAGE_SIZE = 200;
+
+export async function listContactsForOrganization(orgId: string): Promise<Contact[]> {
+  const people: ApiPerson[] = [];
+  for (let offset = 0; ; offset += CONTACTS_PAGE_SIZE) {
+    const res = await request<{ data: ApiPerson[]; total: number }>(
+      `/people?organization_id=${encodeURIComponent(orgId)}&limit=${CONTACTS_PAGE_SIZE}&offset=${offset}`,
+    );
+    people.push(...res.data);
+    if (res.data.length === 0 || people.length >= res.total) break;
+  }
+  return people.map((p) => toContact(p, orgId));
 }

@@ -14,6 +14,10 @@ npm test           # unit and component tests
 ## Fake data or the real API
 
 By default the app uses **fake in-memory data** (`src/lib/fakeApi.ts`), so it runs with no backend.
+The sample records (14 organizations and 19 contacts, all made up) are in `src/lib/fakeData.ts`; try
+`#/records/1` to `#/records/14`. They cover the demo cases: no website found, website suggestions waiting for
+review, a flagged organization and contact, contacts with no email or phone, and an organization with no
+contacts. Changes made while the app runs are lost when the page reloads.
 
 To use the real API from [`../backend`](../backend/README.md):
 
@@ -39,6 +43,8 @@ new screens so everything matches.
 
 ```
 frontend/src/
+  App.tsx                      shows the screen for the current address
+  screens.tsx                  every screen and its address (add new screens here) CHUD-54
   components/
     OrganizationEditForm.tsx   edit + flag an organization (entity)     CHUD-15
     WebsiteStatus.tsx          saved website: link, source, last updated CHUD-31
@@ -47,16 +53,35 @@ frontend/src/
     ConfirmDialog.tsx          reusable "are you sure?" dialog (styled like the mockup pop-ups)
     FlagReasonField.tsx        required reason box in the flag dialog
     FormField.tsx              label + input/dropdown + inline error
-    AppShell.tsx               black top bar from the Figma mockups (tabs are placeholders)
+    AppShell.tsx               black top bar from the Figma mockups, with the navigation menu CHUD-54
     ui.tsx                     page header, card, buttons, saved pill, error banner
   lib/
     validation.ts              Zod rules for organizations and contacts
     api.ts                     picks fakeApi or realApi
     fakeApi.ts                 in-memory sample data
     realApi.ts                 calls the backend; converts field names, ids, URLs
-    refreshApi.ts              starts a refresh and runs it batch by batch (fake or real) CHUD-33
+    refreshApi.ts              starts a refresh and runs it batch by batch (fake or real) CHUD-33;
+                               reads a run's results and past runs                      CHUD-56
   pages/
     RefreshPage.tsx            Refresh page: button, progress bar, result pop-ups CHUD-33
+    RefreshResultsPage.tsx     refresh results: counts, unverified records, fix by hand  CHUD-56
+    ComingSoon.tsx             stands in for a menu screen that is not built yet CHUD-54
+```
+
+## Navigation (CHUD-54)
+
+The menu in the top bar opens Records (`#/records`), Search (`#/search`), Review (`#/review`), Refresh
+(`#/refresh`) and Activity log (`#/activity`). The current screen is highlighted, and the browser's back and
+forward buttons work. Search and Review show a "not built yet" page until their screens exist. An empty or
+unknown address opens Records.
+
+To add a screen, add one line to `screens` in `src/screens.tsx` (plus its import):
+
+```tsx
+// In the menu: a name and an icon (an SVG path on a 16 x 16 grid)
+{ path: "reports", label: "Reports", icon: "M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5", render: () => <Reports /> },
+// Opened from another screen: `under` is the menu item to highlight
+{ path: "reports/:id", under: "Reports", render: (id) => <ReportPage id={id} /> },
 ```
 
 ## AI assistance
@@ -75,6 +100,92 @@ Requirements, field decisions, team coordination, and final testing were done by
 On CHUD-31 (show & edit website URL on the entity page), Claude Opus 5.5 wrote the
 `WebsiteStatus` component, the website source/date mapping in `realApi.ts`, the fake data
 changes, and the new tests.
+
+On CHUD-64 (record page), I (Irene Riva) used two assistants. Cline with Gemini 3.5 Flash Lite
+added `listContactsForOrganization` to `fakeApi.ts`, `realApi.ts`, `api.ts` and its test in `api.test.ts`.
+Claude Code (Sonnet 5.5) wrote `RecordPage.tsx`, `RecordPage.test.tsx`, and the small changes to `App.tsx`
+and `RecordsList.tsx`, after Cline's first version of the page did not compile and removed the entity route.
+After Rachel's review, Claude Code also changed the real `listContactsForOrganization` to load every page of
+contacts and use the position held at that organization, and wrote `realApi.contacts.test.ts`.
+I reviewed, ran, and tested all of it.
+
+On CHUD-57 (record history panel), I (Rachel) used two assistants. Cline with Gemini (3.5 Flash) wrote the real
+`getOrganizationHistory` in `realApi.ts` and its test in `realApi.test.ts`. Claude Code (Opus 5.5) wrote everything
+else: `RecordHistory.tsx`, `lib/recordHistory.ts`, `getOrganizationHistory` in `fakeApi.ts` and `api.ts`, the
+`#/activity/<id>` route in `App.tsx`, the `organizationId` prop on `ActivityLog.tsx`, and the tests
+(`RecordHistory.test.tsx`, `recordHistory.test.ts`, and new tests in `RecordPage.test.tsx` and `ActivityLog.test.tsx`).
+I reviewed, ran, and tested all of it.
+
+On CHUD-54 (navigation menu), I (Ryan Griffiths) used Claude Code (Opus 5.5). It wrote `screens.tsx`,
+`ComingSoon.tsx`, `App.test.tsx` and `AppShell.test.tsx`, and the menu changes to `App.tsx`, `AppShell.tsx` and
+`RecordPage.test.tsx`. When `main` was merged in, it also moved the CHUD-56 and CHUD-57 routes into `screens.tsx` and
+combined the CHUD-56 `AppShell.test.tsx` with the CHUD-54 one.
+
+On CHUD-58 (demo rehearsal), Claude Code (Sonnet 5.5) wrote the sample data in `fakeData.ts`, its test
+`fakeData.test.ts`, and moved the sample records out of `fakeApi.ts`. I reviewed, ran, and tested it.
+
+On CHUD-66 (Home page), Claude Code (Sonnet 5.5) wrote `HomePage.tsx`, `HomePage.test.tsx`, the Home line in
+`screens.tsx` and the changes to `App.test.tsx`. I reviewed, ran, and tested it.
+
+On CHUD-67 (Reports screen), Claude Code (Sonnet 5.5) wrote `ReportsPage.tsx`, `ReportTable.tsx`,
+`CustomReportBuilder.tsx`, `lib/reportsApi.ts`, their tests, and the Reports line in `screens.tsx` and `App.test.tsx`.
+I (Irene Riva) reviewed, ran, and tested it.
+
+## Home page (CHUD-66)
+
+The app opens on the Home page (`#/home`, also the address for an empty or unknown address), from the Figma "Screen 1":
+a card for each main action. **Refresh** and **Reports** open their screens. **New Record** says "Coming soon" until
+that screen is built (it will link here then). **Home** is the first item in the black top bar menu, added with one
+line in `screens.tsx`. The records list is still at `#/records`.
+
+## Reports (CHUD-67)
+
+The **Reports** menu item (`#/reports`) follows the Figma "Screen 4" and charter 2.3 h:
+
+- **Standard reports:** Newly Updated Information, Last 30 Days Records, and Last Seen "Contact not found". Each opens
+  a table, with tabs to switch between the three and **Back to reports**.
+- **Create your own report:** tick data elements in three groups (Record, Contact, Audit), with **Select all** and
+  **Clear**, then **Run report**. Only the ticked columns are shown. Main phone and Address are in the Figma, but the
+  database does not store them yet, so they are listed and cannot be ticked.
+- **Export to Excel** downloads the report shown (or the ticked elements) as a `.csv` file, which Excel opens. A real
+  `.xlsx` file would need a new library, so it was left out until the team agrees.
+- Blank values read "Not Found" (charter 2.3 e.v).
+
+The data comes from `lib/reportsApi.ts`, which has its own fake and real versions, like `refreshApi.ts`. The fake rows
+are made up and match the sample records, and the dates are relative to today. The report endpoints do not exist in the
+backend yet, so with `VITE_USE_REAL_API=true` the screen says "Reports are not available on the real API yet".
+
+## Record page (CHUD-64)
+
+`#/records/<id>` opens one organization (click an entity name in the records list). It is read-only:
+
+- the organization's name, domain, website (same box as the entity page) and when it was last updated
+  and last verified, with a **Verified** pill (or **Flagged as no longer valid**)
+- its contacts: name, title, email and phone. A blank value reads "Not Found". A name opens the
+  contact form (`#/contact/<id>`)
+- **Edit** opens the entity form (`#/entity/<id>`); **Refresh** runs a refresh for just this record
+  (`startRefresh([id])`, then `nextRefreshBatch` until it is done) and shows the result
+- the **Record history** panel (CHUD-57, below)
+
+Contacts come from `listContactsForOrganization(orgId)` in `lib/api.ts` (fake data, or
+`GET /api/people?organization_id=<id>` with `VITE_USE_REAL_API=true`).
+
+### Record history panel (CHUD-57)
+
+The last card on the record page (`components/RecordHistory.tsx`, charter 2.3 c) shows:
+
+- when the record was **last updated**
+- every saved version, newest first (the newest is marked **Current**): the date, who changed it
+  (a username, or **Refresh** for the data refresh) and what changed ("Website: Not Found → https://…").
+  Version 1 reads "Record created"
+- **No earlier versions** when the record has only the version it was created with
+- **Open activity log for this record**, which opens `#/activity/<id>`: the activity log with the
+  Entity filter already set to this organization
+
+Versions come from `getOrganizationHistory(id)` in `lib/api.ts`: fake sample data (organization 1 has
+versions, organization 2 has none; saving the entity form adds one), or `GET /api/organizations/:id/history`
+(CHUD-36) with `VITE_USE_REAL_API=true`. The panel shows the organization's own versions; contact changes
+are on each contact's history and in the activity log. The wording of each change is in `lib/recordHistory.ts`.
 
 ## Website on the entity page (CHUD-31)
 
@@ -128,3 +239,34 @@ set in `.env.local`, the same switch as the rest of the app.
 
 On CHUD-33, Claude Opus 5.5 wrote the Refresh page, the result pop-up, the refresh API client with its
 fake run, and the tests, and checked the page end to end against the CHUD-35 backend on a local database.
+
+## Refresh results (CHUD-56)
+
+After a refresh, staff see what it found and fix the records it couldn't verify (Charter 2.3 c).
+The **Refresh** tab in the black top bar opens the Refresh page and is underlined on it and on the results.
+Open the results with **View full results** on the finished Refresh card, or **See the last refresh's results**
+before starting one. Addresses: `#/refresh/<run id>`, or `#/refresh/latest` for the most recent run.
+
+- **Counts:** records checked, verified, updated and couldn't be verified, taken as is from the API's
+  run summary, so they always match what the backend recorded. A run that didn't finish says how far it got.
+- **Records that need attention:** each one with its reason (the short label and the backend's full
+  reason), and "Some new details were still saved" when `changed` is true. A **Reason** filter appears
+  when there is more than one reason.
+- **Fixing a record:** **Open record** goes to the record page (CHUD-64), **Update by hand** to the
+  entity form. After a fix, **Check again** refreshes just that record; it turns to "Verified now" or
+  says why it still can't be verified.
+- **Recent refreshes:** the last 5 runs with their counts, each linking to its results.
+
+| Method | Path | Used for |
+|---|---|---|
+| GET | `/api/refresh/:id` | The run's counts and unverified records (does no work) |
+| GET | `/api/refresh?limit=5` | Recent refreshes, and the newest one for `#/refresh/latest` |
+| POST | `/api/refresh` with `{ "organization_ids": [id] }`, then `/process` | **Check again** for one record |
+
+The fake API starts with one finished 50-record run, so the screen has something to show before anyone
+runs a refresh. Its unverified records use ids that aren't in the fake records, so **Open record** only
+shows real records when `VITE_USE_REAL_API=true`.
+
+On CHUD-56, Claude Opus 5.5 wrote the results page, the new functions in `refreshApi.ts` with their fake
+versions, the links on the Refresh page, the top bar's Refresh link, the `App.tsx` route and the tests, and checked the screen end to end
+against the CHUD-35 backend on a local database (refresh, update a record by hand, check it again).
