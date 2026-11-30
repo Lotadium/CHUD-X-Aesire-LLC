@@ -87,7 +87,7 @@ export default function SearchPage() {
     <div className="space-y-6">
       <PageHeader
         crumbs={["Home", "Search"]}
-        title="Search contacts"
+        title="Search"
         subtitle="Find staff by name, title, field of work, or organization."
       />
 
