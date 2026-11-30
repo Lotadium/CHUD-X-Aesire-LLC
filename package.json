@@ -1,0 +1,29 @@
+{
+  "name": "chud-x-aesire-llc",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lotadium/CHUD-X-Aesire-LLC.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Lotadium/CHUD-X-Aesire-LLC/issues"
+  },
+  "homepage": "https://github.com/Lotadium/CHUD-X-Aesire-LLC#readme",
+  "dependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "vitest": "^5.1.1"
+  }
+}
