@@ -124,6 +124,16 @@ combined the CHUD-56 `AppShell.test.tsx` with the CHUD-54 one.
 On CHUD-58 (demo rehearsal), Claude Code (Sonnet 5.5) wrote the sample data in `fakeData.ts`, its test
 `fakeData.test.ts`, and moved the sample records out of `fakeApi.ts`. I reviewed, ran, and tested it.
 
+On CHUD-66 (Home page), Claude Code (Sonnet 5.5) wrote `HomePage.tsx`, `HomePage.test.tsx`, the Home line in
+`screens.tsx` and the changes to `App.test.tsx`. I reviewed, ran, and tested it.
+
+## Home page (CHUD-66)
+
+The app opens on the Home page (`#/home`, also the address for an empty or unknown address), from the Figma "Screen 1":
+a card for each main action. **Refresh** and **Reports** open their screens. **New Record** says "Coming soon" until
+that screen is built (it will link here then). **Home** is the first item in the black top bar menu, added with one
+line in `screens.tsx`. The records list is still at `#/records`.
+
 ## Record page (CHUD-64)
 
 `#/records/<id>` opens one organization (click an entity name in the records list). It is read-only:

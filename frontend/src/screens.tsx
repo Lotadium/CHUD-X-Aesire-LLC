@@ -7,6 +7,7 @@ import ContactEditForm from "./components/ContactEditForm";
 import OrganizationEditForm from "./components/OrganizationEditForm";
 import ActivityLog from "./pages/ActivityLog";
 import ComingSoon from "./pages/ComingSoon";
+import HomePage from "./pages/HomePage";
 import RecordPage from "./pages/RecordPage";
 import RecordsList from "./pages/RecordsList";
 import RefreshPage from "./pages/RefreshPage";
@@ -21,6 +22,7 @@ type Screen = {
 );
 
 const screens: Screen[] = [
+  { path: "home", label: "Home", icon: "M2.5 7.5L8 3l5.5 4.5V13a.5.5 0 01-.5.5H10V10H6v3.5H3a.5.5 0 01-.5-.5z", render: () => <HomePage /> }, // CHUD-66: where the app opens
   { path: "records", label: "Records", icon: "M2.5 4h11M2.5 8h11M2.5 12h11", render: () => <RecordsList /> },
   { path: "search", label: "Search", icon: "M11 7a4 4 0 11-8 0 4 4 0 018 0zM10 10l3.5 3.5", render: () => <ComingSoon title="Search" /> },
   { path: "review", label: "Review", icon: "M2.5 8.5l3.5 3.5 7.5-8", render: () => <ComingSoon title="Review" /> },
@@ -37,7 +39,7 @@ const screens: Screen[] = [
 
 export const menu = screens.flatMap((s) => (s.label ? [{ label: s.label, icon: s.icon, href: `#/${s.path}` }] : []));
 
-// The screen for an address like "#/entity/5". An empty or unknown address opens Records.
+// The screen for an address like "#/entity/5". An empty or unknown address opens Home.
 export function findScreen(hash: string): { active: string; content: ReactNode } {
   const parts = hash.replace(/^#?\/?/, "").replace(/\/$/, "").split("/");
   for (const screen of screens) {
@@ -47,5 +49,5 @@ export function findScreen(hash: string): { active: string; content: ReactNode }
     const id = parts[pattern.indexOf(":id")] ?? "";
     return { active: screen.label ?? screen.under, content: screen.render(id) };
   }
-  return findScreen("#/records");
+  return findScreen("#/home");
 }

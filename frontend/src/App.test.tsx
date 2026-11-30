@@ -9,6 +9,7 @@ import App from "./App";
 
 // Menu item, its address, and the title of the screen it opens
 const items = [
+  ["Home", "#/home", "Client Tracking App"],
   ["Records", "#/records", "Entities & contacts"],
   ["Search", "#/search", "Search"],
   ["Review", "#/review", "Review"],
@@ -100,8 +101,15 @@ test("another record's address loads that record", async () => {
   expect(await title("Folsom Water District")).toBeInTheDocument();
 });
 
-test.each(["", "#/", "#/nothing-here", "#/records/1/extra"])("the address %j shows Records", async (href) => {
+test.each(["", "#/", "#/nothing-here", "#/records/1/extra"])("the address %j shows Home, where the app opens (CHUD-66)", async (href) => {
   window.location.hash = href;
+  render(<App />);
+  expect(await title("Client Tracking App")).toBeInTheDocument();
+  expectCurrent("Home");
+});
+
+test("the Records list is still at #/records", async () => {
+  window.location.hash = "#/records";
   render(<App />);
   expect(await title("Entities & contacts")).toBeInTheDocument();
   expectCurrent("Records");
