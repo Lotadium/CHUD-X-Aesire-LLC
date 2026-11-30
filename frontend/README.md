@@ -14,6 +14,10 @@ npm test           # unit and component tests
 ## Fake data or the real API
 
 By default the app uses **fake in-memory data** (`src/lib/fakeApi.ts`), so it runs with no backend.
+The sample records (14 organizations and 19 contacts, all made up) are in `src/lib/fakeData.ts`; try
+`#/records/1` to `#/records/14`. They cover the demo cases: no website found, website suggestions waiting for
+review, a flagged organization and contact, contacts with no email or phone, and an organization with no
+contacts. Changes made while the app runs are lost when the page reloads.
 
 To use the real API from [`../backend`](../backend/README.md):
 
@@ -117,9 +121,22 @@ On CHUD-54 (navigation menu), I (Ryan Griffiths) used Claude Code (Opus 5.5). It
 `RecordPage.test.tsx`. When `main` was merged in, it also moved the CHUD-56 and CHUD-57 routes into `screens.tsx` and
 combined the CHUD-56 `AppShell.test.tsx` with the CHUD-54 one.
 
+On CHUD-58 (demo rehearsal), Claude Code (Sonnet 5.5) wrote the sample data in `fakeData.ts`, its test
+`fakeData.test.ts`, and moved the sample records out of `fakeApi.ts`. I reviewed, ran, and tested it.
+
+On CHUD-66 (Home page), Claude Code (Sonnet 5.5) wrote `HomePage.tsx`, `HomePage.test.tsx`, the Home line in
+`screens.tsx` and the changes to `App.test.tsx`. I reviewed, ran, and tested it.
+
 On CHUD-67 (Reports screen), Claude Code (Sonnet 5.5) wrote `ReportsPage.tsx`, `ReportTable.tsx`,
 `CustomReportBuilder.tsx`, `lib/reportsApi.ts`, their tests, and the Reports line in `screens.tsx` and `App.test.tsx`.
 I (Irene Riva) reviewed, ran, and tested it.
+
+## Home page (CHUD-66)
+
+The app opens on the Home page (`#/home`, also the address for an empty or unknown address), from the Figma "Screen 1":
+a card for each main action. **Refresh** and **Reports** open their screens. **New Record** says "Coming soon" until
+that screen is built (it will link here then). **Home** is the first item in the black top bar menu, added with one
+line in `screens.tsx`. The records list is still at `#/records`.
 
 ## Reports (CHUD-67)
 
