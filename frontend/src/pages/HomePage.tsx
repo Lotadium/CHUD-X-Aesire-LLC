@@ -2,7 +2,8 @@
 //
 // Home page (CHUD-66): the landing page from the Figma "Screen 1 (App Shell)", with a card for each main
 // action (charter 2.3 j.i: staff use refresh, new record and reports). A card without a `href` is not
-// built yet and says "Coming soon" instead of linking to a page that does not exist.
+// built yet and says "Coming soon" instead of linking to a page that does not exist. It is the first item
+// in the menu (screens.tsx) and the screen the app opens on.
 import type { ReactNode } from "react";
 
 type Action = { title: string; description: string; icon: ReactNode; href?: string };
@@ -23,6 +24,7 @@ const ACTIONS: Action[] = [
     title: "Reports",
     description: "View updated, recent, and unresolved record summaries.",
     icon: <path d="M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5" />,
+    href: "#/reports", // the Reports screen (CHUD-67)
   },
 ];
 

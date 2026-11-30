@@ -39,6 +39,8 @@ new screens so everything matches.
 
 ```
 frontend/src/
+  App.tsx                      shows the screen for the current address
+  screens.tsx                  every screen and its address (add new screens here) CHUD-54
   components/
     OrganizationEditForm.tsx   edit + flag an organization (entity)     CHUD-15
     WebsiteStatus.tsx          saved website: link, source, last updated CHUD-31
@@ -47,7 +49,7 @@ frontend/src/
     ConfirmDialog.tsx          reusable "are you sure?" dialog (styled like the mockup pop-ups)
     FlagReasonField.tsx        required reason box in the flag dialog
     FormField.tsx              label + input/dropdown + inline error
-    AppShell.tsx               black top bar from the Figma mockups (Refresh links to #/refresh; other tabs are placeholders until CHUD-54)
+    AppShell.tsx               black top bar from the Figma mockups, with the navigation menu CHUD-54
     ui.tsx                     page header, card, buttons, saved pill, error banner
   lib/
     validation.ts              Zod rules for organizations and contacts
@@ -59,6 +61,23 @@ frontend/src/
   pages/
     RefreshPage.tsx            Refresh page: button, progress bar, result pop-ups CHUD-33
     RefreshResultsPage.tsx     refresh results: counts, unverified records, fix by hand  CHUD-56
+    ComingSoon.tsx             stands in for a menu screen that is not built yet CHUD-54
+```
+
+## Navigation (CHUD-54)
+
+The menu in the top bar opens Records (`#/records`), Search (`#/search`), Review (`#/review`), Refresh
+(`#/refresh`) and Activity log (`#/activity`). The current screen is highlighted, and the browser's back and
+forward buttons work. Search and Review show a "not built yet" page until their screens exist. An empty or
+unknown address opens Records.
+
+To add a screen, add one line to `screens` in `src/screens.tsx` (plus its import):
+
+```tsx
+// In the menu: a name and an icon (an SVG path on a 16 x 16 grid)
+{ path: "reports", label: "Reports", icon: "M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5", render: () => <Reports /> },
+// Opened from another screen: `under` is the menu item to highlight
+{ path: "reports/:id", under: "Reports", render: (id) => <ReportPage id={id} /> },
 ```
 
 ## AI assistance
@@ -86,20 +105,31 @@ After Rachel's review, Claude Code also changed the real `listContactsForOrganiz
 contacts and use the position held at that organization, and wrote `realApi.contacts.test.ts`.
 I reviewed, ran, and tested all of it.
 
-On CHUD-66 (Home page), Claude Code (Sonnet 5.5) wrote `HomePage.tsx`, `HomePage.test.tsx` and the small
-changes to `App.tsx` and `AppShell.tsx`. I reviewed, ran, and tested it.
+On CHUD-57 (record history panel), I (Rachel) used two assistants. Cline with Gemini (3.5 Flash) wrote the real
+`getOrganizationHistory` in `realApi.ts` and its test in `realApi.test.ts`. Claude Code (Opus 5.5) wrote everything
+else: `RecordHistory.tsx`, `lib/recordHistory.ts`, `getOrganizationHistory` in `fakeApi.ts` and `api.ts`, the
+`#/activity/<id>` route in `App.tsx`, the `organizationId` prop on `ActivityLog.tsx`, and the tests
+(`RecordHistory.test.tsx`, `recordHistory.test.ts`, and new tests in `RecordPage.test.tsx` and `ActivityLog.test.tsx`).
+I reviewed, ran, and tested all of it.
+
+On CHUD-54 (navigation menu), I (Ryan Griffiths) used Claude Code (Opus 5.5). It wrote `screens.tsx`,
+`ComingSoon.tsx`, `App.test.tsx` and `AppShell.test.tsx`, and the menu changes to `App.tsx`, `AppShell.tsx` and
+`RecordPage.test.tsx`. When `main` was merged in, it also moved the CHUD-56 and CHUD-57 routes into `screens.tsx` and
+combined the CHUD-56 `AppShell.test.tsx` with the CHUD-54 one.
+
+On CHUD-66 (Home page), Claude Code (Sonnet 5.5) wrote `HomePage.tsx`, `HomePage.test.tsx`, the Home line in
+`screens.tsx` and the changes to `App.test.tsx`. I reviewed, ran, and tested it.
 
 ## Home page (CHUD-66)
 
-The app opens on the Home page (`#/home`, or no address at all), from the Figma "Screen 1": a card for each
-main action. **Refresh** opens the Refresh page. **New Record** and **Reports** say "Coming soon" until those
-screens are built (they will link here then). The **Home** tab in the black top bar opens it and is
-highlighted. The records list is still at `#/records`.
+The app opens on the Home page (`#/home`, also the address for an empty or unknown address), from the Figma "Screen 1":
+a card for each main action. **Refresh** and **Reports** open their screens. **New Record** says "Coming soon" until
+that screen is built (it will link here then). **Home** is the first item in the black top bar menu, added with one
+line in `screens.tsx`. The records list is still at `#/records`.
 
 ## Record page (CHUD-64)
 
-`#/records/<id>` opens one organization (click an entity name in the records list, or the **Record page**
-tab). It is read-only:
+`#/records/<id>` opens one organization (click an entity name in the records list). It is read-only:
 
 - the organization's name, domain, website (same box as the entity page) and when it was last updated
   and last verified, with a **Verified** pill (or **Flagged as no longer valid**)
@@ -107,10 +137,27 @@ tab). It is read-only:
   contact form (`#/contact/<id>`)
 - **Edit** opens the entity form (`#/entity/<id>`); **Refresh** runs a refresh for just this record
   (`startRefresh([id])`, then `nextRefreshBatch` until it is done) and shows the result
-- an empty **Record history** card where the history panel goes (CHUD-57)
+- the **Record history** panel (CHUD-57, below)
 
 Contacts come from `listContactsForOrganization(orgId)` in `lib/api.ts` (fake data, or
 `GET /api/people?organization_id=<id>` with `VITE_USE_REAL_API=true`).
+
+### Record history panel (CHUD-57)
+
+The last card on the record page (`components/RecordHistory.tsx`, charter 2.3 c) shows:
+
+- when the record was **last updated**
+- every saved version, newest first (the newest is marked **Current**): the date, who changed it
+  (a username, or **Refresh** for the data refresh) and what changed ("Website: Not Found → https://…").
+  Version 1 reads "Record created"
+- **No earlier versions** when the record has only the version it was created with
+- **Open activity log for this record**, which opens `#/activity/<id>`: the activity log with the
+  Entity filter already set to this organization
+
+Versions come from `getOrganizationHistory(id)` in `lib/api.ts`: fake sample data (organization 1 has
+versions, organization 2 has none; saving the entity form adds one), or `GET /api/organizations/:id/history`
+(CHUD-36) with `VITE_USE_REAL_API=true`. The panel shows the organization's own versions; contact changes
+are on each contact's history and in the activity log. The wording of each change is in `lib/recordHistory.ts`.
 
 ## Website on the entity page (CHUD-31)
 
