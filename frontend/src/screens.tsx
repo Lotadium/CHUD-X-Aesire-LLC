@@ -6,13 +6,13 @@ import type { ReactNode } from "react";
 import ContactEditForm from "./components/ContactEditForm";
 import OrganizationEditForm from "./components/OrganizationEditForm";
 import ActivityLog from "./pages/ActivityLog";
-import ComingSoon from "./pages/ComingSoon";
 import HomePage from "./pages/HomePage";
 import RecordPage from "./pages/RecordPage";
 import RecordsList from "./pages/RecordsList";
 import RefreshPage from "./pages/RefreshPage";
 import RefreshResultsPage from "./pages/RefreshResultsPage";
 import ReportsPage from "./pages/ReportsPage";
+import Review from "./pages/Review";
 import SearchPage from "./pages/SearchPage";
 
 type Screen = {
@@ -27,7 +27,7 @@ const screens: Screen[] = [
   { path: "home", label: "Home", icon: "M2.5 7.5L8 3l5.5 4.5V13a.5.5 0 01-.5.5H10V10H6v3.5H3a.5.5 0 01-.5-.5z", render: () => <HomePage /> }, // CHUD-66: where the app opens
   { path: "records", label: "Records", icon: "M2.5 4h11M2.5 8h11M2.5 12h11", render: () => <RecordsList /> },
   { path: "search", label: "Search", icon: "...", render: () => <SearchPage /> },
-  { path: "review", label: "Review", icon: "M2.5 8.5l3.5 3.5 7.5-8", render: () => <ComingSoon title="Review" /> },
+  { path: "review", label: "Review", icon: "M2.5 8.5l3.5 3.5 7.5-8", render: () => <Review /> }, // CHUD-55
   { path: "refresh", label: "Refresh", icon: "M13 8a5 5 0 11-1.5-3.5M13 2.5v2.5h-2.5", render: () => <RefreshPage /> },
   { path: "reports", label: "Reports", icon: "M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5", render: () => <ReportsPage /> }, // CHUD-67
   { path: "activity", label: "Activity log", icon: "M14 8A6 6 0 112 8a6 6 0 0112 0zM8 4.5V8l2.5 1.5", render: () => <ActivityLog /> },
@@ -35,7 +35,7 @@ const screens: Screen[] = [
   { path: "records/:id", under: "Records", render: (id) => <RecordPage id={id} /> },
   { path: "entity/:id", under: "Records", render: (id) => <OrganizationEditForm id={id} /> },
   { path: "contact/:id", under: "Records", render: (id) => <ContactEditForm id={id} /> },
-  { path: "review/website/:id", under: "Review", render: () => <ComingSoon title="Review" /> },
+  { path: "review/website/:id", under: "Review", render: () => <Review /> },
   { path: "refresh/:id", under: "Refresh", render: (id) => <RefreshResultsPage runId={id} /> }, // a run id or "latest" (CHUD-56)
   { path: "activity/:id", under: "Activity log", render: (id) => <ActivityLog organizationId={id} /> }, // filtered to one entity (CHUD-57)
 ];

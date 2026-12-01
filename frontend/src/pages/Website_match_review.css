@@ -1,0 +1,54 @@
+/* Styles for the website match review screen (CHUD-55). Taken from the Review.html prototype,
+   but every rule sits under .wmr so nothing leaks into the rest of the app, and the colors
+   use the app's teal and gray instead of the prototype's blue and dark mode. */
+.wmr {
+  --card: #fff;
+  --text: #0b0c10;
+  --muted: #5f6672;
+  --border: #e3e5e8;
+  --accent: #2a7f89;
+  --accent-soft: #e6f3f5;
+  --danger: #b3261e;
+  --ok: #1b7f4b;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.wmr *, .wmr *::before, .wmr *::after { box-sizing: border-box; }
+.wmr .page { max-width: 860px; margin: 0 auto; }
+.wmr header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.wmr h1 { font-size: 22px; margin: 0; }
+.wmr .count { background: var(--accent-soft); color: var(--accent); font-weight: 600;
+  padding: 2px 10px; border-radius: 999px; font-size: 14px; }
+.wmr .sub { color: var(--muted); margin: 0 0 20px; }
+.wmr .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px; margin-bottom: 14px; transition: opacity .25s, transform .25s; }
+.wmr .card.leaving { opacity: 0; transform: translateX(16px); }
+.wmr .card h2 { font-size: 17px; margin: 0 0 2px; }
+.wmr .meta { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.wmr fieldset { border: 0; padding: 0; margin: 0; }
+.wmr legend { position: absolute; left: -9999px; }
+.wmr .opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid var(--border);
+  border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+.wmr .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.wmr .opt input[type=radio] { margin-top: 4px; }
+.wmr .opt .body { flex: 1; min-width: 0; }
+.wmr .title { font-weight: 600; overflow-wrap: anywhere; }
+.wmr .url { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.wmr .open { font-size: 13px; color: var(--accent); white-space: nowrap; text-decoration: none; padding-top: 2px; }
+.wmr .open:hover { text-decoration: underline; }
+.wmr .manual { margin: 0; }
+.wmr .manual input[type=url] { width: 100%; margin-top: 6px; padding: 8px 10px; font: inherit;
+  border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--text); }
+.wmr .manual input[type=url]:disabled { opacity: .5; }
+.wmr .err { color: var(--danger); font-size: 13px; margin-top: 4px; }
+.wmr .actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.wmr button { font: inherit; font-weight: 600; padding: 8px 18px; border-radius: 6px; border: 0;
+  background: var(--accent); color: #fff; cursor: pointer; }
+.wmr button:disabled { opacity: .45; cursor: not-allowed; }
+.wmr .status { font-size: 13px; color: var(--muted); }
+.wmr .status.bad { color: var(--danger); }
+.wmr .empty, .wmr .banner { text-align: center; padding: 48px 16px; border: 1px dashed var(--border);
+  border-radius: 10px; color: var(--muted); }
+.wmr .empty strong { display: block; color: var(--ok); font-size: 18px; margin-bottom: 4px; }
+.wmr .banner { border-style: solid; color: var(--danger); padding: 16px; margin-bottom: 14px; text-align: left; }

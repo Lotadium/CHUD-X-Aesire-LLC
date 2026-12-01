@@ -72,8 +72,7 @@ frontend/src/
 
 The menu in the top bar opens Records (`#/records`), Search (`#/search`), Review (`#/review`), Refresh
 (`#/refresh`) and Activity log (`#/activity`). The current screen is highlighted, and the browser's back and
-forward buttons work. Search and Review show a "not built yet" page until their screens exist. An empty or
-unknown address opens Records.
+forward buttons work. An empty or unknown address opens Home.
 
 To add a screen, add one line to `screens` in `src/screens.tsx` (plus its import):
 
@@ -270,3 +269,15 @@ shows real records when `VITE_USE_REAL_API=true`.
 On CHUD-56, Claude Opus 5.5 wrote the results page, the new functions in `refreshApi.ts` with their fake
 versions, the links on the Refresh page, the top bar's Refresh link, the `App.tsx` route and the tests, and checked the screen end to end
 against the CHUD-35 backend on a local database (refresh, update a record by hand, check it again).
+
+## Website match review (CHUD-55)
+
+The **Review** menu item (`#/review`) opens Jaden's website match review: each entity whose website match was
+flagged as low-confidence gets a card where you pick the right site, type one in, or mark "No website found", then
+Save. Saved cards leave the list and the count updates. It still uses its own sample data (`USE_MOCK` in
+`pages/Review.tsx`) because the review endpoints do not exist yet. To wire it in, the page's styles file
+(`pages/Website_match_review.css`) was recreated from the `Review.html` prototype with every rule under `.wmr`, so
+nothing leaks into other screens, and the page's own `<main>` became a `<div>` because the app shell already has one.
+
+On CHUD-55 wiring, Claude Code (Sonnet 5.5) wrote `Website_match_review.css`, `Review.test.tsx`, the Review lines in
+`screens.tsx` and the changes to `App.test.tsx`. Jaden wrote `Review.tsx`. I (Irene Riva) reviewed, ran, and tested it.

@@ -12,7 +12,7 @@ const items = [
   ["Home", "#/home", "Client Tracking App"],
   ["Records", "#/records", "Entities & contacts"],
   ["Search", "#/search", "Search"],
-  ["Review", "#/review", "Review"],
+  ["Review", "#/review", "Website match review"],
   ["Refresh", "#/refresh", "Refresh"],
   ["Reports", "#/reports", "Reports"],
   ["Activity log", "#/activity", "Activity log"],
@@ -82,7 +82,7 @@ test.each([
   ["#/records/2", "Folsom Water District", "Records"],
   ["#/entity/1", "Edit Entity", "Records"],
   ["#/contact/1", "Edit Contact", "Records"],
-  ["#/review/website/3", "Review", "Review"],
+  ["#/review/website/3", "Website match review", "Review"],
   ["#/refresh/latest", "Refresh results", "Refresh"],
   ["#/activity/2", "Activity log", "Activity log"],
 ])("%s opens its screen and highlights the menu item it belongs to", async (href, heading, label) => {

@@ -274,7 +274,7 @@ export default function WebsiteMatchReview() {
 
   return (
     <div className="wmr">
-      <main>
+      <div className="page">
         <header>
           <h1>Website match review</h1>
           <span className="count" aria-live="polite">{countText}</span>
@@ -300,7 +300,7 @@ export default function WebsiteMatchReview() {
             No entities need website review right now.
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }
