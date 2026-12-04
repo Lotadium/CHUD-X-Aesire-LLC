@@ -215,8 +215,9 @@ The Refresh tab follows the "Screen 2 - Refresh" mockups:
   The browser warns before closing the tab mid-run.
 - When it finishes, a pop-up shows either **"All N records verified"** (Done) or **"N records couldn't
   be verified"** with the first 5 and their reasons, "+ N more", and **Review records**.
-- Review records shows the records that need attention. The list and the "Search + Update" form are
-  Jaden's task (CHUD-37); `state.progress.unverified` in `RefreshPage.tsx` has the records and reasons.
+- **Review records** opens that run's full results (`#/refresh/<run id>`, CHUD-56), which lists every record
+  the refresh could not verify with its reason and the links to fix it. That covers the "records need attention"
+  list that was planned for CHUD-37. The "Missing information?" form's Search + Update button does not do anything yet.
 - If a batch fails, the page shows the error and how many records were done, with **Continue refresh**
   (same run, nothing redone) or **Start over**. No stuck progress bar.
 
@@ -231,7 +232,7 @@ the run a few records at a time:
 
 The pop-up uses `verified`, `updated` ("5 with new details saved") and `unverified_records`. Each
 `reason_code` gets a short label for the pop-up (`CONTACT_NOT_LISTED` becomes "contact not found"; the list
-is in `refreshApi.ts`), and the backend's full `reason` shows when you hover over the line. CHUD-37 gets both.
+is in `refreshApi.ts`), and the backend's full `reason` shows when you hover over the line.
 
 `refreshApi.ts` uses a fake run (50 records, 7 that can't be verified) unless `VITE_USE_REAL_API=true` is
 set in `.env.local`, the same switch as the rest of the app.
@@ -281,3 +282,14 @@ nothing leaks into other screens, and the page's own `<main>` became a `<div>` b
 
 On CHUD-55 wiring, Claude Code (Sonnet 5.5) wrote `Website_match_review.css`, `Review.test.tsx`, the Review lines in
 `screens.tsx` and the changes to `App.test.tsx`. Jaden wrote `Review.tsx`. I (Irene Riva) reviewed, ran, and tested it.
+
+## Fixes after the Sprint 4 merges (CHUD-37)
+
+- The Search item in the top menu had its icon set to the text `"..."`, which is not a drawing path, so the browser
+  logged an error and showed no icon. It is the magnifying glass again, and `App.test.tsx` now checks every menu icon.
+- **Review records** on the refresh pop-up used to open a card saying "coming in CHUD-37". It now opens the full
+  results screen for that run. `Record_verification.tsx` (Jaden) is still on main but is not in the menu or on any
+  address: it has no styling and uses sample entities, and the results screen already lists the same records.
+
+On this fix, Claude Code (Sonnet 5.5) changed `RefreshPage.tsx` and its test, the Search icon in `screens.tsx`, the new
+test in `App.test.tsx` and this README text. I (Irene Riva) reviewed, ran, and tested it.

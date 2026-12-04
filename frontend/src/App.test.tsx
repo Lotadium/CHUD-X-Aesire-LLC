@@ -6,6 +6,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import App from "./App";
+import { menu } from "./screens";
 
 // Menu item, its address, and the title of the screen it opens
 const items = [
@@ -114,4 +115,8 @@ test("the Records list is still at #/records", async () => {
   render(<App />);
   expect(await title("Entities & contacts")).toBeInTheDocument();
   expectCurrent("Records");
+});
+
+test("every menu icon is a real drawing path (a bad one logs an error and shows nothing)", () => {
+  for (const { label, icon } of menu) expect(icon, label).toMatch(/^M[\d\s.,a-zA-Z-]+$/);
 });

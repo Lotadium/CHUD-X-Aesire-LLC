@@ -47,8 +47,6 @@ export default function RefreshPage() {
   const busy = useRef(false);
   // Stop asking for batches if the user leaves the page
   const unmounted = useRef(false);
-  const attentionRef = useRef<HTMLDivElement>(null);
-  const [showAttention, setShowAttention] = useState(false);
 
   // Reset on mount too: in development, React's StrictMode mounts, unmounts and remounts once
   useEffect(() => {
@@ -88,7 +86,6 @@ export default function RefreshPage() {
   async function begin() {
     if (busy.current) return;
     busy.current = true;
-    setShowAttention(false);
     setState({ status: "starting" });
     let progress: RefreshProgress;
     try {
@@ -111,14 +108,12 @@ export default function RefreshPage() {
     await drive(progress);
   }
 
+  // Review records opens the full results for this run (CHUD-56), which lists every record the refresh
+  // could not verify with its reason and the links to fix it (CHUD-37 is covered by that screen).
   function closeDialog(review: boolean) {
     if (state.status !== "finished") return;
     setState({ ...state, showDialog: false });
-    if (review) {
-      setShowAttention(true);
-      // Wait for the section to render, then move focus to it (focusing also scrolls it into view)
-      setTimeout(() => attentionRef.current?.focus(), 0);
-    }
+    if (review) window.location.hash = `#/refresh/${encodeURIComponent(state.progress.run_id)}`;
   }
 
   return (
@@ -128,20 +123,7 @@ export default function RefreshPage() {
       <div className="space-y-6">
         <RefreshCard state={state} onStart={begin} onResume={resume} />
 
-        {state.status === "finished" && showAttention && state.progress.unverified.length > 0 && (
-          <div ref={attentionRef} tabIndex={-1} className="scroll-mt-6 outline-none">
-            {/* CHUD-37 (Jaden): the "N records need attention" list replaces this card.
-                The records and reasons are in state.progress.unverified. */}
-            <Card
-              title={`${state.progress.unverified.length} ${state.progress.unverified.length === 1 ? "record needs" : "records need"} attention`}
-              subtitle="Select a record to fix it by hand, then search again to update it."
-            >
-              <p className="text-sm text-muted">The review list is coming in CHUD-37.</p>
-            </Card>
-          </div>
-        )}
-
-        {/* "Missing information?" form. The Search + Update behavior is CHUD-37 (Jaden).
+        {/* "Missing information?" form. Search + Update does not do anything yet.
             Greyed out while a refresh is running, as in the mockup. */}
         <fieldset disabled={running} className={`transition-opacity ${running ? "opacity-50" : ""}`}>
           <Card

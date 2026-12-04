@@ -4,7 +4,7 @@
 import { StrictMode } from "react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { RefreshProgress, UnverifiedRecord } from "../lib/refreshApi";
 
 const api = vi.hoisted(() => ({ startRefresh: vi.fn(), nextRefreshBatch: vi.fn() }));
@@ -26,6 +26,10 @@ const progress = (processed: number, total: number, unverified: UnverifiedRecord
 let pending: { resolve: (p: RefreshProgress) => void; reject: (e: Error) => void } | null;
 const step = (p: RefreshProgress) => { pending!.resolve(p); pending = null; };
 const fail = (message: string) => { pending!.reject(new Error(message)); pending = null; };
+
+afterEach(() => {
+  window.location.hash = "";
+});
 
 beforeEach(() => {
   pending = null;
@@ -82,7 +86,7 @@ test("all verified: shows the green pop-up, and Done leaves a 'Refresh complete'
   expect(screen.getByRole("button", { name: "Search + Update" })).toBeEnabled();
 });
 
-test("some failed: lists the first 5 with reasons and '+ 2 more', then Review records shows them", async () => {
+test("some failed: lists the first 5 with reasons and '+ 2 more', then Review records opens the full results", async () => {
   const user = userEvent.setup();
   render(<RefreshPage />);
   await user.click(screen.getByRole("button", { name: "Refresh" }));
@@ -99,7 +103,8 @@ test("some failed: lists the first 5 with reasons and '+ 2 more', then Review re
 
   await user.click(within(dialog).getByRole("button", { name: "Review records" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  expect(screen.getByText("7 records need attention")).toBeInTheDocument();
+  expect(window.location.hash).toBe("#/refresh/run-1"); // the full results for this run (CHUD-56)
+  expect(screen.queryByText(/coming in CHUD-37/)).not.toBeInTheDocument();
 });
 
 test("a failed batch shows an error instead of a stuck bar, and Continue picks up the same run", async () => {
