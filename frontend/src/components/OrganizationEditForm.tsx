@@ -9,6 +9,7 @@ import ConfirmDialog from "./ConfirmDialog";
 import FormField, { SelectField } from "./FormField";
 import FlagReasonField from "./FlagReasonField";
 import WebsiteStatus from "./WebsiteStatus";
+import { reviewScreenUrl } from "../lib/websiteSearchApi"; // "Needs review" links to the review screen (CHUD-60)
 import { Button, Card, ErrorBanner, FlagIcon, FlaggedBanner, PageHeader, SavedPill } from "./ui";
 
 // Edit form for an entity (an "organization" in the database).
@@ -196,6 +197,7 @@ export default function OrganizationEditForm({ id }: { id: string }) {
             updatedAt={savedWebsite.updatedAt}
             status={savedWebsite.status}
             suggestions={savedWebsite.suggestions}
+            reviewHref={reviewScreenUrl(Number(id))}
           />
         </div>
 

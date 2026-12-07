@@ -1,5 +1,6 @@
 // Written with help from Claude Opus 5.5 (AI assistant) for CHUD-31.
 // See frontend/README.md → "AI assistance".
+// The "Needs review" link (CHUD-60) was added with help from Claude Code (Opus 5.5) (AI assistant). Reviewed and tested by Ryan Griffiths.
 
 import type { WebsiteSource, WebsiteStatusValue } from "../lib/api";
 import { displayUrl, toHref } from "../lib/website";
@@ -31,11 +32,14 @@ type Props = {
   updatedAt: string;
   status?: WebsiteStatusValue; // NOT_SEARCHED, FOUND, NEEDS_REVIEW or NOT_FOUND
   suggestions?: number; // suggested websites waiting for review
+  reviewHref?: string; // where "Needs review" links to: the website review screen (CHUD-60)
 };
 
-export default function WebsiteStatus({ url, source, updatedAt, status = "", suggestions = 0 }: Props) {
+export default function WebsiteStatus({ url, source, updatedAt, status = "", suggestions = 0, reviewHref }: Props) {
   const date = formatDate(updatedAt);
   const badge = source !== "" ? sourceBadge[source] : undefined;
+  const reviewText = `Needs review${suggestions > 0 ? ` · ${suggestions} suggestion${suggestions === 1 ? "" : "s"}` : ""}`;
+  const reviewClass = "rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800";
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-canvas px-4 py-3 text-sm">
@@ -64,11 +68,14 @@ export default function WebsiteStatus({ url, source, updatedAt, status = "", sug
         </>
       )}
 
-      {status === "NEEDS_REVIEW" && (
-        <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-          Needs review{suggestions > 0 && ` · ${suggestions} suggestion${suggestions === 1 ? "" : "s"}`}
-        </span>
-      )}
+      {status === "NEEDS_REVIEW" &&
+        (reviewHref ? (
+          <a href={reviewHref} className={`${reviewClass} underline underline-offset-2 hover:bg-amber-200`}>
+            {reviewText}
+          </a>
+        ) : (
+          <span className={reviewClass}>{reviewText}</span>
+        ))}
     </div>
   );
 }
