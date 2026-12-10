@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "REST API for the Client Tracking Information app (Neon Function + Postgres)",
+  "description": "REST API for the Client Tracking Information app (Hono + Postgres on Neon)",
   "scripts": {
     "dev": "neon dev",
     "local": "node --env-file=.env functions/local.ts",
