@@ -130,10 +130,14 @@ with its contacts, website and history, and edit or flag an entity or contact.
 | **Edit entity** | **Edit contact** |
 | ![Edit entity form](docs/images/app-entity.png) | ![Edit contact form](docs/images/app-contact.png) |
 
-**Reports (CHUD-67).** The three standard reports and a custom report builder. It runs on sample data until the
-reports API is built in CSC 191 (CHUD-43).
+**Reports (CHUD-67).** The three standard reports and a custom report builder, with export to Excel. Opening a
+report shows its table, for example Newly Updated Information with each field's previous and new value and whether
+a person or the automatic refresh changed it. The page runs on sample data until the reports API is built in CSC 191
+(CHUD-43).
 
-![Reports page](docs/images/app-reports.png)
+| Reports | Newly Updated Information report |
+|---|---|
+| ![Reports page](docs/images/app-reports.png) | ![Newly Updated Information report](docs/images/app-report-newly-updated.png) |
 
 ---
 
