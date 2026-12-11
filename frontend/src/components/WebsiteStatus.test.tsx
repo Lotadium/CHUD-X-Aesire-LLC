@@ -44,6 +44,19 @@ test("shows when discovery left suggestions waiting for review", () => {
   expect(screen.getByText("Needs review · 2 suggestions")).toBeInTheDocument();
 });
 
+// CHUD-60: written with help from Claude Code (Opus 5.5) (AI assistant). Reviewed and tested by Ryan Griffiths.
+test("'Needs review' links to the review screen when given where to go", () => {
+  render(<WebsiteStatus url="" source="" updatedAt="" status="NEEDS_REVIEW" suggestions={2} reviewHref="#/review/website/8" />);
+  expect(screen.getByRole("link", { name: "Needs review · 2 suggestions" })).toHaveAttribute("href", "#/review/website/8");
+});
+
+test("'Needs review' stays plain text without a link, and no link shows when nothing needs review", () => {
+  const { rerender } = render(<WebsiteStatus url="" source="" updatedAt="" status="NEEDS_REVIEW" suggestions={1} />);
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  rerender(<WebsiteStatus url="" source="" updatedAt="" status="NOT_FOUND" reviewHref="#/review/website/3" />);
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
+});
+
 test("says when the search found no website", () => {
   render(<WebsiteStatus url="" source="" updatedAt="" status="NOT_FOUND" />);
   expect(screen.getByText("No website found by search")).toBeInTheDocument();

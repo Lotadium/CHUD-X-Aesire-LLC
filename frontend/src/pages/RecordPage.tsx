@@ -1,5 +1,6 @@
 // Written with help from Claude Code (Sonnet 5.5) (AI assistant). Reviewed and tested by Irene Riva. See frontend/README.md → "AI assistance".
 // The Record history panel (CHUD-57) was added with help from Claude Code (Opus 5.5) (AI assistant). Reviewed and tested by Rachel.
+// The "Needs review" link to the review screen (CHUD-60) was added with help from Claude Code (Opus 5.5). Reviewed and tested by Ryan Griffiths.
 //
 // Record page (CHUD-64): one organization, opened from a search result or the records list (#/records/<id>).
 // Read-only: it shows the organization, its website, its contacts and its verified status. Editing
@@ -8,6 +9,7 @@ import { useEffect, useState } from "react";
 import { getOrganization, listContactsForOrganization, listDomains } from "../lib/api";
 import type { Contact, Organization } from "../lib/api";
 import { nextRefreshBatch, startRefresh } from "../lib/refreshApi";
+import { reviewScreenUrl } from "../lib/websiteSearchApi";
 import WebsiteStatus, { formatDate } from "../components/WebsiteStatus";
 import RecordHistory from "../components/RecordHistory";
 import { Button, Card, ErrorBanner, FlagIcon, PageHeader, SavedPill } from "../components/ui";
@@ -145,7 +147,7 @@ export default function RecordPage({ id }: { id: string }) {
           </div>
         </dl>
         {org.flagged && org.flagReason !== "" && <p className="mb-5 text-sm text-amber-900">Reason: {org.flagReason}</p>}
-        <WebsiteStatus url={org.websiteUrl} source={org.websiteSource} updatedAt={org.websiteUpdatedAt} status={org.websiteStatus} suggestions={org.websiteSuggestions} />
+        <WebsiteStatus url={org.websiteUrl} source={org.websiteSource} updatedAt={org.websiteUpdatedAt} status={org.websiteStatus} suggestions={org.websiteSuggestions} reviewHref={reviewScreenUrl(Number(id))} />
       </Card>
 
       <Card title="Contacts" subtitle="People on file for this organization.">

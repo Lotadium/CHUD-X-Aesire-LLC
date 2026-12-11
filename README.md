@@ -196,22 +196,24 @@ sequenceDiagram
 
 ## Data model
 
-![Entity relationship diagram (V2)](docs/images/erd.png)
+![Entity relationship diagram (V3)](docs/images/CTI-ERD-V3.png)
 
 The original flat contact record is split into normalized tables: **domain** (field of work), **organization**
 (entity), **person**, **position** (a person's job at an organization, the contact record), **email** and
 **department**. Every change to these tables is copied into **record_history**, so previous versions are always
 available, and records are flagged instead of deleted.
 
-- Full ERD (V2): [`DataBase/CTI - ERD_flag_additionV2.pdf`](DataBase/CTI%20-%20ERD_flag_additionV2.pdf)
-- Tables, rules and setup: [`DataBase/README.md`](DataBase/README.md)
+The add-on SQL files add the tables behind the app's features:
 
-> 🚧 **Updated ERD (V3) to come.** The V2 diagram shows the core tables and flag columns only. Since then the add-on
-> SQL files have added the website discovery columns and `website_candidate` table (CHUD-30), the `web_search_log`
-> table (CHUD-49), the `refresh_run` and `refresh_item` tables (CHUD-35), and the last verified date default
-> (CHUD-36). A V3 diagram covering all of these will replace the image above.
->
-> <!-- Add the V3 ERD as docs/images/erd-v3.png and DataBase/CTI - ERD V3.pdf, then update the image and link above. -->
+- **website_candidate** (CHUD-30): suggested websites waiting for review
+- **web_search_log** (CHUD-49): one row per web search, to track monthly usage
+- **refresh_run** and **refresh_item** (CHUD-35): each data refresh and its result for every record
+- **activity_log** (CHUD-38): creates, edits, flags and refreshes, shown on the Activity log page
+
+More detail:
+
+- Full ERD (V3): [`DataBase/CTI - ERD V3.pdf`](DataBase/CTI%20-%20ERD%20V3.pdf)
+- Tables, rules and setup: [`DataBase/README.md`](DataBase/README.md)
 
 ---
 

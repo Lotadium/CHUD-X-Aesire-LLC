@@ -130,6 +130,17 @@ On CHUD-67 (Reports screen), Claude Code (Sonnet 5.5) wrote `ReportsPage.tsx`, `
 `CustomReportBuilder.tsx`, `lib/reportsApi.ts`, their tests, and the Reports line in `screens.tsx` and `App.test.tsx`.
 I (Irene Riva) reviewed, ran, and tested it.
 
+On CHUD-60 (demo rehearsal), I (Ryan Griffiths) used Claude Code (Opus 5.5). It wrote the "Needs review" link in
+`WebsiteStatus.tsx` (and passing it from `RecordPage.tsx` and `OrganizationEditForm.tsx`), its tests in
+`WebsiteStatus.test.tsx`, `demoPath.test.tsx`, and the demo script in `docs/demo-script.md`. I reviewed, ran, and
+tested it, and ran the demo path by hand.
+
+## Fall demo (CHUD-53, CHUD-60)
+
+The demo script is [`docs/demo-script.md`](../docs/demo-script.md): search a contact, open the record, review its
+website, refresh it, and show its history, on the sample data. `src/demoPath.test.tsx` runs the same path twice in a
+row, so a change that breaks the demo fails the tests.
+
 ## Home page (CHUD-66)
 
 The app opens on the Home page (`#/home`, also the address for an empty or unknown address), from the Figma "Screen 1":
@@ -195,7 +206,8 @@ edited:
   discovery came up empty)
 - whether it was **found automatically** by website discovery or **entered manually**
 - when the website was last updated
-- a **Needs review** badge when discovery left suggestions waiting (Jaden's review screen, CHUD-50)
+- a **Needs review** badge when discovery left suggestions waiting (Jaden's review screen, CHUD-50). On the
+  record page and the entity form it is a link to the review screen (`#/review/website/<id>`, CHUD-60)
 
 These come from the website fields in Irene's API (CHUD-30): `website_source` (`AUTO` / `MANUAL`),
 `website_updated_at`, `website_status` and `website_candidates`.
