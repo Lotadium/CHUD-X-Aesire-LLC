@@ -1,8 +1,9 @@
 # CHUD API
 
-REST API for the Client Tracking Information app (Jira task CHUD-13). It runs as a
-[Neon Function](https://neon.com/docs/compute/functions/overview) (Node.js + [Hono](https://hono.dev))
-and talks to the Postgres schema in [`../DataBase/database_schema.sql`](../DataBase/database_schema.sql).
+REST API for the Client Tracking Information app (Jira task CHUD-13). It is a Node.js + [Hono](https://hono.dev)
+app that talks to the Postgres database on Neon (schema in [`../DataBase/database_schema.sql`](../DataBase/database_schema.sql)).
+During development it runs locally, as a [Neon Function](https://neon.com/docs/compute/functions/overview)
+(`npm run dev`) or with plain Node (`npm run local`). The deployed API will run on Cloudflare, with the database on Neon.
 
 An **entity** is an `organization`. A **contact** is a `person` plus their `positions` (a job at an
 organization) and `emails`.
@@ -24,10 +25,9 @@ It serves the same API on http://localhost:8787 (set `PORT` to change it).
 Set `CORS_ORIGIN` (comma-separated origins) to restrict which front-end origins may call the API;
 it defaults to any origin for development.
 
-> **Deploying:** Neon Functions are only available in some regions (us-east-1, us-east-2,
-> eu-central-1, ap-southeast-1 at the time of writing). Our Neon project is in `aws-us-west-2`,
-> so check the [Functions docs](https://neon.com/docs/compute/functions/get-started) before
-> running `npm run deploy`.
+> **Deploying:** the API is deployed to Cloudflare, connecting to Neon with `DATABASE_URL` (CHUD-46, CSC 191). Neon
+> Functions are only available in some regions (us-east-1, us-east-2, eu-central-1, ap-southeast-1 at the time of
+> writing) and our Neon project is in `aws-us-west-2`, so we don't use `npm run deploy` (`neon deploy`).
 
 ## Test it
 

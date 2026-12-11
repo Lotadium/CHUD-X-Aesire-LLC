@@ -1,7 +1,5 @@
 <p align="center">
-  <!-- Logo: add docs/images/logo.png, then uncomment the next line and delete the placeholder line. -->
-  <!-- <img src="docs/images/logo.png" alt="Client Tracking Information logo" width="180"> -->
-  <em>[ Team logo goes here: docs/images/logo.png ]</em>
+  <img src="docs/images/logo.png" alt="Client Tracking Information logo" width="420">
 </p>
 
 <h1 align="center">Client Tracking Information</h1>
@@ -9,6 +7,10 @@
 <p align="center">
   <strong>Keeping public-agency contact records accurate, automatically.</strong><br>
   Team CHUD · California State University, Sacramento · CSC 190/191 Senior Project · for Aesire LLC
+</p>
+
+<p align="center">
+  <img src="docs/images/app-home.png" alt="Client Tracking Information home screen" width="720">
 </p>
 
 ---
@@ -21,7 +23,7 @@
 - [Architecture](#architecture)
 - [Data model](#data-model)
 - [Repository layout](#repository-layout)
-- [Getting started](#getting-started)
+- [Developer instructions](#developer-instructions)
 - [Testing](#testing)
 - [Contributing](#contributing)
 - [Deployment](#deployment)
@@ -63,11 +65,12 @@ Features come from the project charter (section 2.3) and the team's Jira epics.
 | Project setup & architecture | Repo, branching strategy, tech stack, dev environments, wireframes | CHUD-2 | ✅ Done |
 | Database & contact records | Normalized schema, client test data import, REST API, records list, edit forms with validation | CHUD-3 | ✅ Done |
 | Entity website discovery | Web search by entity name, ranking, auto-save of confident matches, review screen for unsure ones | CHUD-6 | ✅ Done |
-| Data refresh & history | Refresh button with progress bar, contact lookup from websites, update in place, refresh results with the records to fix by hand, version history, flags, activity log | CHUD-7 | 🔄 In progress |
-| Contact search & filters | Search by name, job title, organization or field of work; filters; "no match found" | CHUD-4 | 📅 CSC 191 |
-| Authentication & access | Sign-in, staff vs. admin roles, protected admin functions | CHUD-5 | 📅 CSC 191 |
+| Data refresh & history | Refresh button with progress bar, contact lookup from websites, update in place, version history, activity log | CHUD-7 | ✅ Done |
+| Fall frontend demo | Home page, navigation menu, record page, review screen, refresh results, record history panel, reports screen, flags | CHUD-53 | ✅ Done |
+| Contact search & filters | Search by name, job title, organization or field of work; filters; "no match found" | CHUD-4 | 🔄 Search page done on sample data; search API and tests in CSC 191 |
 | New entity creation & distribution lists | Create an entity by name or URL, review before saving, duplicate warning, email lists | CHUD-8 | 📅 CSC 191 |
-| Reports & expansion template | Management reports, Excel export, template for new industries | CHUD-9 | 📅 CSC 191 |
+| Reports & expansion template | Management reports, Excel export, template for new industries (the Reports screen is built on sample data) | CHUD-9 | 📅 CSC 191 |
+| Authentication & access | Sign-in, staff vs. admin roles, protected admin functions | CHUD-5 | 📅 CSC 191 |
 | Testing, deployment & documentation | End-to-end and client acceptance testing, cloud deployment, user guide | CHUD-47 | 📅 CSC 191 |
 
 **Rules the app follows everywhere**
@@ -86,13 +89,20 @@ The screens follow the team's Figma mockups, reviewed with the client.
 
 | Screen | Mockup |
 |---|---|
-| Records list | *[ Figma export goes here: docs/images/prototype-records-list.png ]* <!-- ![Records list](docs/images/prototype-records-list.png) --> |
-| Entity page | *[ Figma export goes here: docs/images/prototype-entity.png ]* <!-- ![Entity page](docs/images/prototype-entity.png) --> |
-| Contact page | *[ Figma export goes here: docs/images/prototype-contact.png ]* <!-- ![Contact page](docs/images/prototype-contact.png) --> |
+| Home (Screen 1) | ![Home mockup](docs/images/prototype-home.png) |
 | Refresh | ![Refresh mockup](docs/images/prototype-refresh.png) |
 | Refresh running | ![Refresh running mockup](docs/images/prototype-refresh-running.png) |
 | Records couldn't be verified (pop-up) | ![Refresh pop-up mockup](docs/images/prototype-refresh-popup.png) |
 | Review records after a refresh | ![Refresh review mockup](docs/images/prototype-refresh-review.png) |
+| Reports (Screen 4) | ![Reports mockup](docs/images/prototype-reports.png) |
+| A standard report: Newly Updated Information | ![Report mockup](docs/images/prototype-report-newly-updated.png) |
+
+**Coming in CSC 191: New Record (CHUD-8).** Pick a field of work, enter the entity's name or website, review the
+contacts the app finds, then save. If a similar entity already exists, the app warns before saving (CHUD-41).
+
+| New record | Duplicate warning |
+|---|---|
+| ![New record mockup](docs/images/prototype-new-record.png) | ![Duplicate warning mockup](docs/images/prototype-new-record-duplicate.png) |
 
 ### Working app
 
@@ -110,6 +120,24 @@ lists the records that couldn't be verified.
 or fix each one and check it again, and the recent refreshes.
 
 ![Refresh results](docs/images/app-refresh-results.png)
+
+**Search and records (CHUD-4, CHUD-53, CHUD-64).** Search across contacts with filters, open a result's record page
+with its contacts, website and history, and edit or flag an entity or contact.
+
+| Search | Record page |
+|---|---|
+| ![Search page](docs/images/app-search.png) | ![Record page](docs/images/app-record.png) |
+| **Edit entity** | **Edit contact** |
+| ![Edit entity form](docs/images/app-entity.png) | ![Edit contact form](docs/images/app-contact.png) |
+
+**Reports (CHUD-67).** The three standard reports and a custom report builder, with export to Excel. Opening a
+report shows its table, for example Newly Updated Information with each field's previous and new value and whether
+a person or the automatic refresh changed it. The page runs on sample data until the reports API is built in CSC 191
+(CHUD-43).
+
+| Reports | Newly Updated Information report |
+|---|---|
+| ![Reports page](docs/images/app-reports.png) | ![Newly Updated Information report](docs/images/app-report-newly-updated.png) |
 
 ---
 
@@ -168,8 +196,7 @@ sequenceDiagram
 
 ## Data model
 
-<!-- Add the ERD export as docs/images/erd.png, then replace the placeholder with: ![ERD](docs/images/erd.png) -->
-*[ ERD image goes here: docs/images/erd.png ]*
+![Entity relationship diagram (V2)](docs/images/erd.png)
 
 The original flat contact record is split into normalized tables: **domain** (field of work), **organization**
 (entity), **person**, **position** (a person's job at an organization, the contact record), **email** and
@@ -185,7 +212,6 @@ available, and records are flagged instead of deleted.
 > (CHUD-36). A V3 diagram covering all of these will replace the image above.
 >
 > <!-- Add the V3 ERD as docs/images/erd-v3.png and DataBase/CTI - ERD V3.pdf, then update the image and link above. -->
-> *[ Updated ERD (V3) goes here: docs/images/erd-v3.png ]*
 
 ---
 
@@ -202,26 +228,35 @@ available, and records are flagged instead of deleted.
 
 ---
 
-## Getting started
+## Developer instructions
 
-### Prerequisites
+Everything a new developer needs to run the project on their own computer. How we branch, commit and review is in
+[Contributing](#contributing).
+
+> 🚧 **Placeholder: to be expanded in CSC 191.** Planned additions: an API reference for every endpoint, the
+> coding standards the team follows (React, TypeScript, SQL), how to add a new screen or endpoint, a troubleshooting
+> section, and setup for the sign-in and roles added in CHUD-5.
+
+### Getting started
+
+#### Prerequisites
 
 - **Node.js 24** and npm. The backend runs TypeScript files directly, which needs a recent Node.js.
 - **Git**
 - For the real database only: access to the team's **Neon** project and a **Brave Search API** key (ask the team).
   You don't need either to run the frontend with fake data or to run the tests.
 
-### Installation
+#### Installation
 
 ```bash
-git clone <repository URL> 
+git clone https://github.com/Lotadium/CHUD-X-Aesire-LLC.git
 cd CHUD-X-Aesire-LLC
 
 cd frontend && npm install
 cd ../backend && npm install
 ```
 
-### Configuration
+#### Configuration
 
 Settings live in git-ignored files. Copy the examples and fill in your own values, and never commit the copies.
 
@@ -241,7 +276,7 @@ cp frontend/.env.example frontend/.env.local        # only to use the real API i
 A new Neon branch needs the tables first: run the SQL files in the order in
 [DataBase/README.md](DataBase/README.md#setup-neon).
 
-### Local development
+#### Local development
 
 **Frontend only, with fake data** (no backend, database or keys needed):
 
@@ -290,11 +325,12 @@ tests, build) and a `backend` job (type check, tests, including the API tests ag
 on every pull request into `main`. Both must pass before
 merging. The TypeScript type check is the project's static check for now.
 
-**To do in CSC 191:**
-
-- Add ESLint and a `lint` check to CI
-- End-to-end tests of the main workflows: search, refresh, new entity, reports
-- Product Owner acceptance testing against the charter requirements (CHUD-45)
+> 🚧 **Placeholder: to be completed in CSC 191** (CHUD-45).
+>
+> - Add ESLint and a `lint` check to CI
+> - Unit tests for the search API (CHUD-24) and for sign-in and roles (CHUD-28)
+> - End-to-end tests of the main workflows: search, refresh, new entity, reports
+> - A test plan and results for Product Owner acceptance testing against the charter requirements
 
 ---
 
@@ -325,42 +361,54 @@ Planned:
 
 ## Timeline
 
-Taken from the team's Jira backlog. CSC 190 (Fall 2026) covers setup, the database, website discovery and the data
-refresh. CSC 191 (Spring 2027) covers the remaining epics, ending with delivery by **May 21, 2027** (charter 2.4).
+This is what Team CHUD expects to build in **CSC 191 (Spring 2027)**. The milestones are the remaining user stories
+in our [Jira backlog](https://csus-team-2026-2027.atlassian.net/jira/software/projects/CHUD/boards/34/backlog),
+in the order of the Jira sprints, and end with delivery to Aesire by **May 21, 2027** (charter 2.4).
 
-> CSC 190 & 191 target dates and estimates below are proposed. 
+**Estimates** use the team's Jira scale: **1 story point = 1 hour** of work. Points for CHUD-20 and CHUD-24 come from
+Jira. The others are the team's proposed estimates and will be entered in Jira at sprint planning.
 
-| # | Milestone | Jira epic (stories) | Estimate | Target | Status |
+### Where CSC 190 left off
+
+| Sprint (Jira) | Dates | Milestone | Status |
+|---|---|---|---|
+| Sprint 1 | Oct 5 – Oct 19, 2026 | Project setup & architecture (CHUD-2), database & contact records (CHUD-3) | ✅ Done |
+| Sprint 2 | Oct 22 – Nov 2, 2026 | Entity website discovery (CHUD-6) | ✅ Done |
+| Sprint 3 | Nov 3 – Nov 16, 2026 | Data refresh, version history & activity log (CHUD-7) | ✅ Done |
+| Sprint 4 | Nov 16 – Nov 30, 2026 | Fall frontend demo (CHUD-53): home, search, record page, review, refresh results, reports screen | ✅ Done |
+
+### CSC 191 milestones
+
+| # | Sprint (Jira) | Dates | Milestone | User stories | Estimate |
 |---|---|---|---|---|---|
-| 1 | Project setup & architecture | CHUD-2 (16–19) | 2 weeks | Oct 19, 2026 | ✅ Done |
-| 2 | Database & contact records | CHUD-3 (10–15) | 2 weeks | Oct 22, 2026 | ✅ Done |
-| 3 | Entity website discovery | CHUD-6 (29–32, 48–50) | 2 weeks | Nov 2, 2026 | ✅ Done |
-| 4 | Data refresh, version history & activity log | CHUD-7 (33–38, 52, 56) | 4 weeks | Dec 2026 | 🔄 In progress |
-| 5 | Contact search & filters | CHUD-4 (20–24) | 3 weeks | Feb 2027 | 📅 CSC 191 |
-| 6 | Authentication & access control | CHUD-5 (25–28) | 3 weeks | Early Mar 2027 | 📅 CSC 191 |
-| 7 | New entity creation & distribution lists | CHUD-8 (39–42) | 3 weeks | Late Mar 2027 | 📅 CSC 191 |
-| 8 | Reports & expansion template | CHUD-9 (43–44) | 3 weeks | Apr 2027 | 📅 CSC 191 |
-| 9 | End-to-end & Product Owner acceptance testing | CHUD-47 (45) | 2 weeks | Early May 2027 | 📅 CSC 191 |
-| 10 | Deploy to cloud & user documentation, **final delivery** | CHUD-47 (46) | 2 weeks | May 21, 2027 | 📅 CSC 191 |
+| 1 | Sprint 5 | Jan 25 – Feb 8, 2027 | **Search on real data**: finish CHUD-4 carried over from Sprint 4 | CHUD-20 Search API (5) · CHUD-24 Search unit tests (3) | 8 pts |
+| 2 | Sprint 5 | Jan 25 – Feb 8, 2027 | **New entity creation & distribution lists** (CHUD-8) | CHUD-39 Create entity by name or URL (8) · CHUD-40 Review contacts before saving (5) · CHUD-41 Duplicate entity warning (3) · CHUD-42 Distribution lists (5) | 21 pts |
+| 3 | Sprint 6 | Feb 8 – Feb 22, 2027 | **Reports & expansion template** (CHUD-9) | CHUD-43 Executive reports with Excel export, connected to the Reports screen (8) · CHUD-44 Template for new fields of work (5) | 13 pts |
+| 4 | Sprint 7 | Feb 22 – Mar 8, 2027 | **Authentication & access control** (CHUD-5) | CHUD-25 Login/logout, secure passwords (8) · CHUD-26 Staff vs. admin roles (5) · CHUD-27 Protect admin routes (3) · CHUD-28 Auth tests (3) | 19 pts |
+| 5 | Sprint 8 | Mar 8 – Mar 22, 2027 | **Testing, deployment & documentation** (CHUD-47) | CHUD-45 End-to-end & Product Owner acceptance testing (8) · CHUD-46 Deploy to Cloudflare + Neon, user documentation (8) | 16 pts |
+| 6 | After Sprint 8 | Mar 22 – May 21, 2027 | **Product Owner feedback, fixes, final presentation and delivery** (charter 2.4) | Fixes from acceptance testing; handoff of code, docs and hosting accounts | — |
+| | | | | **Total planned for CSC 191** | **77 pts** |
 
 ```mermaid
 gantt
-    title Client Tracking Information: key milestones
+    title Client Tracking Information: CSC 191 milestones (Spring 2027)
     dateFormat YYYY-MM-DD
-    axisFormat %b %Y
-    section CSC 190 (Fall 2026)
-    Project setup & architecture        :done,   m1, 2026-10-09, 2026-10-19
-    Database & contact records          :done,   m2, 2026-10-09, 2026-10-22
-    Entity website discovery            :done,   m3, 2026-10-18, 2026-11-02
-    Data refresh & history              :active, m4, 2026-11-02, 2026-12-11
-    section CSC 191 (Spring 2027)
-    Contact search & filters            :        m5, 2027-01-25, 3w
-    Authentication & access control     :        m6, after m5, 3w
-    New entity creation & dist. lists   :        m7, after m6, 3w
-    Reports & expansion template        :        m8, after m7, 3w
-    E2E & acceptance testing            :        m9, after m8, 2w
-    Deploy & documentation (delivery)   :crit,   m10, after m9, 2027-05-21
+    axisFormat %b %d
+    section Sprint 5
+    Search API & tests (CHUD-4)            :s1, 2027-01-25, 2027-02-08
+    New entity & distribution lists (CHUD-8) :s2, 2027-01-25, 2027-02-08
+    section Sprint 6
+    Reports & expansion template (CHUD-9)  :s3, 2027-02-08, 2027-02-22
+    section Sprint 7
+    Authentication & access (CHUD-5)       :s4, 2027-02-22, 2027-03-08
+    section Sprint 8
+    Testing, deployment & docs (CHUD-47)   :s5, 2027-03-08, 2027-03-22
+    section Delivery
+    Feedback, fixes & handoff              :s6, 2027-03-22, 2027-05-21
+    Final delivery to Aesire               :milestone, crit, m1, 2027-05-21, 0d
 ```
+
+---
 
 ## About the project
 

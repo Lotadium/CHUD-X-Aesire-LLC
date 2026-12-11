@@ -1,7 +1,7 @@
 # Contributing
 
 How Team CHUD works on this repository: branches, commits, pull requests, reviews and merging.
-To set up the project, see the [README](README.md#getting-started).
+To set up the project, see the [README](README.md#developer-instructions).
 
 ## Branching strategy
 
